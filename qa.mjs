@@ -35,7 +35,12 @@ check('Cinco cases publicados',data.projects.filter(x=>x.published).length===5);
 check('Ordem dos cases',data.projects.map(x=>x.slug).join('|')==='capacityone|cronos-obsidian|integracao-erp-crm|fluentway|work-intelligence-hub');
 check('Repositórios privados não expostos',!/(github\.com\/marcelohr100-bit\/(fluentway|Work-Inteligence-Hub|capacityone|cronos-obsidian))/i.test([index,projects,dataSource,...data.projects.map(p=>read(`projetos/${p.slug}/index.html`))].join('\n')));
 check('Estrutura de 4–6 categorias de case',data.caseFramework.length===6);
-check('10 certificações',data.profile.certifications.length===10);check('Sem PMP inventado',!JSON.stringify(data.profile.certifications).match(/\bPMP\b/));check('Ethical Hacking com Udemy',data.profile.certifications.some(x=>x.name==='Certified Ethical Hacking'&&x.issuer==='Udemy'));
+check('15 credenciais profissionais',data.profile.certifications.length===15);
+const pmiNames=['Free Introduction: Project Management Professional (PMP)®','M.O.R.E. Essentials course','Free Introduction to Cognitive Project Management in AI (CPMAI)™ - Portuguese','PMI® Essentials: Seven AI Project Patterns','Practical Application of Generative AI for Project Managers'];
+for(const name of pmiNames){const credential=data.profile.certifications.find(x=>x.name===name);check(`PMI: ${name}`,credential?.issuer==='Project Management Institute'&&credential?.issued==='out. 2026'&&credential?.kind==='Certificate of Completion');check(`PMI público: ${name}`,about.includes(name));}
+check('Resumo de 15 credenciais na Home',index.includes('<strong>15</strong><span>credenciais profissionais</span>'));
+check('Curso introdutório não atribui certificação PMP',!/(PMP certified|certificado PMP|certificação PMP|PMP credential)/i.test([index,about].join('\n')));
+check('Ethical Hacking com Udemy',data.profile.certifications.some(x=>x.name==='Certified Ethical Hacking'&&x.issuer==='Udemy'));
 check('5 recomendações registradas',data.profile.recommendationCount===5);check('Sínteses preservadas',data.profile.recommendations.length===2&&about.includes('Síntese editorial'));
 check('LinkedIn presente',index.includes(data.site.linkedin));
 check('Sitemap sem QA',!sitemap.match(/QA_|qa\./i));check('Sitemap inclui cases atuais',['/projetos/capacityone/','/projetos/cronos-obsidian/','/projetos/integracao-erp-crm/','/projetos/fluentway/','/projetos/work-intelligence-hub/'].every(x=>sitemap.includes(x)));check('Sitemap inclui páginas estratégicas',['/projetos/','/sobre/','/expertise/','/innovation-lab/'].every(x=>sitemap.includes(x)));check('Robots aponta sitemap',robots.includes('Sitemap:'));
