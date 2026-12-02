@@ -60,6 +60,11 @@ window.PORTFOLIO_DATA = {
     "education":["Bacharelado em Ciência da Computação","MBA em Gestão de Projetos com Metodologias Ágeis","Pós-graduação em Gestão de Projetos de Cloud Computing"],
     "tools":["Dynamics 365","Azure","Power Platform","Azure DevOps","Jira","Microsoft Project","Figma","Power BI"],
     "certifications":[
+      {"name":"Free Introduction: Project Management Professional (PMP)®","issuer":"Project Management Institute","issued":"out. 2026","group":"PMI · Gestão de Projetos e IA","kind":"Certificate of Completion"},
+      {"name":"M.O.R.E. Essentials course","issuer":"Project Management Institute","issued":"out. 2026","group":"PMI · Gestão de Projetos e IA","kind":"Certificate of Completion"},
+      {"name":"Free Introduction to Cognitive Project Management in AI (CPMAI)™ - Portuguese","issuer":"Project Management Institute","issued":"out. 2026","group":"PMI · Gestão de Projetos e IA","kind":"Certificate of Completion"},
+      {"name":"PMI® Essentials: Seven AI Project Patterns","issuer":"Project Management Institute","issued":"out. 2026","group":"PMI · Gestão de Projetos e IA","kind":"Certificate of Completion"},
+      {"name":"Practical Application of Generative AI for Project Managers","issuer":"Project Management Institute","issued":"out. 2026","group":"PMI · Gestão de Projetos e IA","kind":"Certificate of Completion"},
       {"name":"Certificate Professional Google Project Management","issuer":"Google","issued":"fev. 2024","group":"Gestão e liderança"},
       {"name":"Agile Scrum Master","issuer":"Fundação Vanzolini","issued":"mar. 2023","group":"Gestão e liderança"},
       {"name":"Certificação em Liderança","issuer":"PUCRS","issued":"ago. 2021","group":"Gestão e liderança"},
