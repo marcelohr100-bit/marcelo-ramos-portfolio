@@ -2,6 +2,19 @@
   'use strict';
   const nav=document.querySelector('#nav');
   const button=document.querySelector('#menu-button');
+  const homeMenu = document.querySelector('#home-menu');
+  const homeMenuButton = homeMenu?.querySelector('summary');
+  if (homeMenuButton) {
+    const syncExpanded = () => homeMenuButton.setAttribute('aria-expanded', String(homeMenu.open));
+    syncExpanded();
+    homeMenu.addEventListener('toggle', syncExpanded);
+    homeMenu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && homeMenu.open) {
+        homeMenu.open = false;
+        homeMenuButton.focus();
+      }
+    });
+  }
   const skip=document.querySelector('#skip-link');
   const year=document.querySelector('#year');
   if(year) year.textContent=new Date().getFullYear();
