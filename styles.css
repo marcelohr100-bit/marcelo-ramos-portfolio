@@ -1,5 +1,7 @@
+@import url("./assets/type.css");
+
 :root {
-  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
   color: #182238;
   background: #f7f9fc;
   font-synthesis: none;

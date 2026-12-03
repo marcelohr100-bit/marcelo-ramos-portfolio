@@ -26,8 +26,8 @@ Cases e produtos possuem URLs estáticas próprias, canonical e metadata individ
 ## Arquitetura
 
 - HTML estático compatível com GitHub Pages
-- CSS leve, mantendo a identidade Fluent-inspired
-- JavaScript mínimo para navegação mobile e acessibilidade
+- Home gerada com componentes do Material UI e CSS extraído no build, com as demais páginas em HTML estático
+- JavaScript mínimo para navegação e acessibilidade, sem React no navegador
 - Sem banco de dados, backend, login ou checkout
 - Conteúdo de referência em `data.js`
 - Rotas estratégicas sem hash routing
@@ -46,6 +46,16 @@ GitHub Pages: `https://marcelohr100-bit.github.io/marcelo-ramos-portfolio/`
 Branch: `main` · pasta: `/ (root)`
 
 ## Qualidade
+
+Depois de editar `scripts/render-home.jsx`, `scripts/home-head.html` ou o conteúdo público em `data.js`, regenere os arquivos estáticos e confira o resultado:
+
+```bash
+npm ci
+npm run build
+npm run check:home
+```
+
+O GitHub Pages serve os arquivos gerados diretamente da raiz.
 
 Execute:
 
