@@ -1,0 +1,84 @@
+.portfolio-inner {
+  --ink: var(--site-text);
+  --muted: var(--site-muted);
+  --line: var(--site-border);
+  --soft: var(--site-alt);
+  --card: var(--site-surface);
+  --blue: var(--site-link);
+  --violet: var(--site-link);
+  --shadow: var(--site-shadow);
+}
+
+.portfolio-inner .container { width: calc(100% - 64px); max-width: 1176px; }
+.portfolio-inner .page-hero, .portfolio-inner .detail-hero { background: var(--site-alt); border-bottom: 1px solid var(--site-line); }
+.portfolio-inner .page-hero .page-context { max-width: 1176px; }
+.portfolio-inner :is(.page-hero, .detail-hero) h1 { font-size: clamp(38px,5vw,64px); font-weight: 600; overflow-wrap: anywhere; }
+.portfolio-inner :is(.page-hero, .detail-hero) p { color: var(--site-muted); }
+.portfolio-inner .breadcrumb, .portfolio-inner .section-kicker { color: var(--site-link); }
+.portfolio-inner .breadcrumb { flex-wrap: wrap; }
+.portfolio-inner .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }
+.portfolio-inner .eyebrow, .portfolio-inner .eyebrow.dark { color: var(--site-muted); }
+.portfolio-inner .page-hero .profile-role { color: var(--site-text); }
+.portfolio-inner .section-soft, .portfolio-inner .enterprise-section { background: var(--site-alt); }
+
+.portfolio-inner :is(
+  .case-card, .recommendation-card, .role-label, .case-aside, .case-block, .case-role, .expertise-item, .delivery-step,
+  .enterprise-card, .enterprise-areas article, .ecosystem-signature, .innovation-card,
+  .credential-card, .product-card, .purchase-panel, .contact-form-panel
+) { background: var(--site-surface); border-color: var(--site-border); color: var(--site-text); box-shadow: var(--site-shadow); }
+
+.portfolio-inner :is(.case-card, .case-aside, .case-block, .role-label, .expertise-item, .delivery-step, .enterprise-card, .innovation-card, .credential-card, .purchase-panel)
+  :is(h2, h3, h4, strong) { color: var(--site-text); }
+.portfolio-inner :is(.editorial-grid, .editorial-credentials, .section-head, .credential-group, .enterprise-areas, .ecosystem-signature, .trajectory) :is(h2,h3,h4,strong) { color: var(--site-text); }
+.portfolio-inner :is(.case-aside, .case-block, .case-role, .expertise-item, .delivery-step, .enterprise-card, .innovation-card, .credential-card, .purchase-panel, .editorial-grid, .trajectory, .section-head)
+  p, .portfolio-inner :is(.section-lead, .cert-note, .editorial-credentials span, .credential-card span, .enterprise-areas span, .ecosystem-signature span, .trademark-note) { color: var(--site-muted); }
+.portfolio-inner :is(.editorial-grid article, .editorial-credentials li) { border-color: var(--site-border); }
+.portfolio-inner .trademark-note { border-top-color: var(--site-border); color: var(--site-muted) !important; }
+.portfolio-inner .role-label span, .portfolio-inner .case-role span { color: var(--site-caption); }
+.portfolio-inner :is(.chip-cloud span, .tool-chip, .innovation-meta span) { background: var(--site-inset); border-color: var(--site-border); color: var(--site-muted); }
+.portfolio-inner .text-link { color: var(--site-link); min-height: 44px; display: inline-flex; align-items: center; }
+.portfolio-inner .text-link:hover { color: var(--site-link-hover); }
+.portfolio-inner .button, .portfolio-inner .purchase-buttons a {
+  border-radius: 12px;
+  min-height: 48px;
+  color: var(--site-text);
+  border: 1px solid var(--site-edge);
+  background: var(--site-inset);
+  font-weight: 500;
+}
+.portfolio-inner .button-primary, .portfolio-inner .purchase-buttons a:first-child {
+  color: #fff;
+  border-color: transparent;
+  background: var(--site-action);
+  box-shadow: var(--site-action-shadow);
+  font-weight: 600;
+}
+.portfolio-inner .button:hover, .portfolio-inner .purchase-buttons a:hover { border-color: #8a8a93; }
+.portfolio-inner .button-primary:hover, .portfolio-inner .purchase-buttons a:first-child:hover { color: #fff; background: #076fbd; }
+.portfolio-inner .project-preview figcaption, .portfolio-home .project-preview figcaption { color: var(--site-muted); }
+.portfolio-inner .project-preview img, .portfolio-home .project-preview img { border-color: var(--site-border); background: var(--site-inset); }
+.portfolio-inner .trajectory > img { border-color: var(--site-border); }
+
+.portfolio-inner .contact-layout { gap: clamp(1.5rem,4vw,4rem); }
+.contact-form-panel { padding: clamp(20px,4vw,42px); border-radius: 20px; border: 1px solid var(--site-border); min-width: 0; }
+.contact-form-panel h2 { margin: 0 0 8px; }
+.contact-form-panel > p { color: var(--site-muted); margin: 0; }
+.portfolio-inner .contact-form :is(input:not([type="hidden"]), textarea) {
+  border-color: #74747e;
+  background: var(--site-inset);
+  color: var(--site-text);
+  border-radius: 8px;
+}
+.portfolio-inner .contact-form :is(input, textarea):focus-visible { outline: 2px solid var(--site-link); outline-offset: 3px; }
+.portfolio-inner .contact-note { color: var(--site-muted); }
+.contact-form .contact-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.contact-status { color: var(--site-muted); margin: .65rem 0 0; }
+.contact-status:empty { margin: 0; }
+.contact-status[data-state="sent"] { color: #b6e692; }
+.contact-other > h3 { margin-top: 1rem; }
+
+@media (max-width: 820px) {
+  .portfolio-inner .container { width: calc(100% - 40px); }
+  .portfolio-inner .contact-layout { grid-template-columns: 1fr; }
+  .portfolio-inner .page-hero, .portfolio-inner .detail-hero { padding-block: 56px; }
+}

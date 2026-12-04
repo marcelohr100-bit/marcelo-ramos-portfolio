@@ -9,9 +9,9 @@ check('Branding antigo ausente da Home',!index.includes('Product & Project Studi
 const hero=index.match(/<section[^>]*aria-labelledby="home-title"[^>]*>.*?<\/section>/s)?.[0]??'';
 check('Hero aberto a diferentes funções',hero.includes(`>${data.site.role}</h1>`)&&!hero.includes(`>${data.site.owner}<`)&&!index.includes('"jobTitle"'));
 check('Mensagem de liderança preservada',hero.includes('Lidero, mentoro e capacito gerentes de projetos, além de transformar prioridades do portfólio em entregas previsíveis, com melhoria contínua e resultados mensuráveis.'));
-check('Título editorial de projetos estático na Home',index.includes('Projetos em destaque'));
+check('Título editorial de cases estático na Home',index.includes('Governança que vira entrega.'));
 check('Home renderizada com Material UI',index.includes('MuiAppBar-root')&&index.includes('MuiButton-root')&&index.includes('/assets/home.css')&&exists('assets/home.css'));
-check('Home serve o retrato original',index.includes('src="/marcelo-ramos-portfolio/assets/profile.png"'));
+check('Home serve versão otimizada do retrato original',index.includes('src="/marcelo-ramos-portfolio/assets/portfolio/retrato.webp"')&&exists('assets/portfolio/retrato.webp'));
 check('URL pública da Home preservada',index.includes('rel="canonical" href="https://marcelohr100-bit.github.io/marcelo-ramos-portfolio/"'));
 check('Título editorial antigo ausente da Home',!index.includes('Prova profissional vem antes da vitrine de produtos.'));
 check('Sem workaround de título no app.js',!app.includes('Prova profissional vem antes da vitrine de produtos.')&&!app.includes('Projetos que conectam governança, negócio e tecnologia.'));
@@ -29,12 +29,11 @@ check('Título editorial da página Sobre',about.includes('Gestão, governança 
 check('Nota pública de PMP ausente',!about.includes('Nenhuma certificação PMP'));
 check('Nota pública de EC-Council ausente',!about.includes('EC-Council'));
 check('Ethical Hacking mantém Udemy visível',about.includes('Certified Ethical Hacking</strong><span>Udemy · ago. 2017'));
-check('CTA projetos antes da seção Innovation Lab',index.includes('>Ver cases</a>')&&index.includes('id="innovation-lab"')&&index.indexOf('>Ver cases</a>')<index.indexOf('id="innovation-lab"'));
+check('CTA projetos antes da seção Innovation Lab',index.includes('href="#cases"')&&index.includes('id="innovation-lab"')&&index.indexOf('href="#cases"')<index.indexOf('id="innovation-lab"'));
 check('Três destaques profissionais',data.professionalHighlights.length===3);
 check('Governança CRM é o primeiro destaque',data.professionalHighlights[0]?.id==='governanca-implantacao-crm');
-for(const item of data.professionalHighlights) {
-  check(`Destaque profissional: ${item.title}`,index.includes(`href="/marcelo-ramos-portfolio/projetos/#${item.id}"`)&&projects.includes(`id="${item.id}"`));
-}
+for(const item of data.professionalHighlights) check(`Destaque profissional: ${item.title}`,projects.includes(`id="${item.id}"`));
+check('Case em destaque da Home leva aos detalhes',index.includes(`href="/marcelo-ramos-portfolio/projetos/#${data.professionalHighlights[0].id}"`));
 for(const item of ['Project Management','PMO & Portfolio','Project Governance','Agile & Scrum','PMBOK & Hybrid Delivery','Stakeholder Management','Risk, Scope & Budget','Team Leadership','Digital Transformation']) check(`Core expertise: ${item}`,data.coreExpertise.some(x=>x.title===item));
 for(const item of ['PMO, portfólio e governança','Especialista em metodologias ágeis','Metodologias híbridas e Waterfall','Transformação de metodologia','Microsoft Dynamics 365 CRM','Jira e gestão de entregas']) check(`Área de atuação: ${item}`,index.includes(item)&&expertise.includes(item));
 const authored=data.projects.filter(item=>item.authored);
@@ -59,17 +58,19 @@ const pmiNames=['Project Management Professional (PMP)® — fundamentos','M.O.R
 for(const name of pmiNames){const credential=data.profile.certifications.find(x=>x.name===name);check(`PMI: ${name}`,credential?.issuer==='Project Management Institute'&&Boolean(credential?.issued)&&Boolean(credential?.kind));check(`PMI público: ${name}`,about.includes(name));}
 check('Títulos limpos e cursos introdutórios identificados',!about.includes('Free Introduction')&&pmiNames.filter(x=>/PMP|CPMAI/.test(x)).every(name=>data.profile.certifications.find(x=>x.name===name)?.kind.startsWith('Curso introdutório')));
 check('Curso adicional em formação complementar',data.profile.supplementalCourses.some(x=>x.name==='Practical Application of Generative AI for Project Managers')&&about.includes('Formação complementar'));
-check('Resumo de 16 credenciais na Home',index.includes('Ver 16 credenciais profissionais'));
+check('Resumo de 16 credenciais na Home',index.includes('<strong>16</strong>')&&index.includes('href="/marcelo-ramos-portfolio/sobre/#credenciais"')&&index.includes('Ver lista completa'));
 check('Curso introdutório não atribui certificação PMP',!/(PMP certified|certificado PMP|certificação PMP|PMP credential)/i.test([index,about].join('\n')));
 check('Ethical Hacking com Udemy',data.profile.certifications.some(x=>x.name==='Certified Ethical Hacking'&&x.issuer==='Udemy'));
-check('6 recomendações registradas',data.profile.recommendationCount===6&&about.includes('6 recomendações recebidas')&&index.includes('Ver 6 recomendações no LinkedIn'));check('Sínteses preservadas',data.profile.recommendations.length===3&&data.profile.recommendations.every(x=>about.includes(x.author)));
+check('6 recomendações registradas',data.profile.recommendationCount===6&&about.includes('6 recomendações recebidas')&&index.includes('Ler as 6 recomendações'));
+check('Sínteses preservadas',data.profile.recommendations.length===3&&data.profile.recommendations.every(x=>[about,index].every(page=>page.includes(x.author))));
 check('LinkedIn presente',index.includes(data.site.linkedin));
 check('Contato direto via WhatsApp',/^https:\/\/wa\.me\/55\d{11}$/.test(data.site.whatsapp)&&[index,contact].every(page=>page.includes(`href="${data.site.whatsapp}"`)));
 check('Formulário com três campos obrigatórios',index.includes('/contato/#fale-comigo')&&contact.includes('id="fale-comigo"')&&['name','email','message'].every(field=>new RegExp(`<(?:input|textarea)(?=[^>]*name="${field}")(?=[^>]*required="")[^>]*>`).test(contact)));
-check('Formulário ativado somente com destino válido',data.site.contactForm
-  ? /^https:\/\/formsubmit\.co\/[\da-f]+$/i.test(data.site.contactForm)&&contact.includes(`action="${data.site.contactForm}"`)&&!contact.includes('<fieldset disabled=""')
-  : contact.includes('<fieldset disabled=""')&&!contact.includes('action="https://formsubmit.co/'));
-check('Calibri como fonte preferencial',/^@import.*type\.css/m.test(read('styles.css'))&&read('styles.css').includes('font-family: Calibri, Carlito')&&read('assets/home.css').includes('Calibri,Carlito')&&exists('assets/carlito-latin-400-normal.woff2'));
+check('Formulário habilitado com destinatário protegido',/^https:\/\/formsubmit\.co\/[\da-f]{32}$/i.test(data.site.contactForm)&&contact.includes(`action="${data.site.contactForm}"`)&&contact.includes('name="_honey"')&&!contact.includes('<fieldset disabled=""'));
+check('Confirmação do formulário retorna ao portfólio',contact.includes('https://marcelohr100-bit.github.io/marcelo-ramos-portfolio/contato/?envio=recebido#fale-comigo'));
+check('Inter e Inter Tight auto-hospedadas',index.includes('/assets/tokens.css')&&['inter','inter-tight'].every(font=>exists(`assets/${font}-latin.woff2`)&&read('assets/tokens.css').includes(`./${font}-latin.woff2`)));
+check('Identidade e navegação compartilhadas', [projects,expertise,about,contact,read('innovation-lab/index.html'),...data.products.map(item=>read(`innovation-lab/${item.slug}/index.html`))].every(page=>page.includes('class="site-brand"')&&page.includes('id="site-menu"')&&page.includes('assets/portfolio-inner.css')&&page.includes('class="site-footer"')));
+check('Ordem visual da Home', ['cases','metodo','trajetoria','innovation-lab','contato'].every((id,i,sections)=>index.includes(`id="${id}"`)&&(i===0||index.indexOf(`id="${sections[i-1]}"`)<index.indexOf(`id="${id}"`))));
 check('Sitemap sem QA',!sitemap.match(/QA_|qa\./i));check('Sitemap inclui cases atuais',['/projetos/capacityone/','/projetos/cronos-obsidian/','/projetos/integracao-erp-crm/','/projetos/fluentway/','/projetos/work-intelligence-hub/'].every(x=>sitemap.includes(x)));check('Sitemap inclui páginas estratégicas',['/projetos/','/sobre/','/expertise/','/innovation-lab/'].every(x=>sitemap.includes(x)));check('Robots aponta sitemap',robots.includes('Sitemap:'));
 check('Foto preservada',exists('assets/profile.png'));check('OG 1200x630 existe',fs.statSync('assets/og-cover.png').size>10000);
 check('Contato autorizado somente no link do WhatsApp',![index,about,contact,dataSource].join('\n').replaceAll(data.site.whatsapp,'').includes(data.site.whatsapp.split('/').at(-1)));
