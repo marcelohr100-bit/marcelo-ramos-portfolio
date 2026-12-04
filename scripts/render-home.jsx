@@ -1,409 +1,390 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { createHash } from 'node:crypto';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import createEmotionServer from '@emotion/server/create-instance';
-import {
-  AppBar, Box, Button, Card, CardContent, Container, CssBaseline, Divider,
-  GlobalStyles, Grid, Link, Stack, Toolbar, Typography,
-} from '@mui/material';
+import { AppBar, Button, Card, Chip, CssBaseline } from '@mui/material';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import ArrowOutward from '@mui/icons-material/ArrowOutward';
 import Menu from '@mui/icons-material/Menu';
 import WhatsApp from '@mui/icons-material/WhatsApp';
-import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
-import AutorenewOutlined from '@mui/icons-material/AutorenewOutlined';
-import ChecklistOutlined from '@mui/icons-material/ChecklistOutlined';
-import ForumOutlined from '@mui/icons-material/ForumOutlined';
-import HubOutlined from '@mui/icons-material/HubOutlined';
-import InsightsOutlined from '@mui/icons-material/InsightsOutlined';
-import TimelineOutlined from '@mui/icons-material/TimelineOutlined';
-import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 
-const file = name => new URL(`../${name}`, import.meta.url);
+const file = name => new URL('../' + name, import.meta.url);
 const sandbox = { window: {} };
 runInNewContext(readFileSync(file('data.js'), 'utf8'), sandbox);
 const { site, practiceAreas, projects, professionalHighlights, method, products, profile } = sandbox.window.PORTFOLIO_DATA;
-const path = route => `${site.basePath.replace(/\/$/, '')}/${route}`;
+const path = route => site.basePath + route;
 const projectsPage = path('projetos/');
 const trajectory = path('sobre/');
 const innovationLab = path('innovation-lab/');
 const contactPage = path('contato/#fale-comigo');
 const external = { target: '_blank', rel: 'noopener noreferrer' };
-
-const charcoal = '#191b1e';
-const paper = '#fafafa';
-const ink = '#202226';
-const mutedSurface = '#f0f1f2';
-const accents = ['#f25022', '#7fba00', '#00a4ef', '#ffb900'];
+const disclaimer = 'Microsoft, Dynamics 365, Azure e Power Platform são marcas da Microsoft Corporation. Portfólio independente, sem afiliação ou endosso da Microsoft.';
+const ecosystem = ['Dynamics 365', 'Azure', 'Power Platform', 'Azure DevOps', 'Power BI', 'Microsoft Project', 'Jira', 'Figma'];
+const education = [
+  ['MBA em Gestão de Projetos com Metodologias Ágeis', 'MBA'],
+  ['Pós-graduação em Gestão de Projetos de Cloud Computing', 'Pós-graduação'],
+  ['Bacharelado em Ciência da Computação', 'Graduação'],
+];
+const credentialHighlights = [
+  ['Project Management Professional (PMP)® — fundamentos', 'PMP® — fundamentos'],
+  ['Cognitive Project Management in AI (CPMAI)™', 'CPMAI™ — IA em projetos'],
+  ['Google Project Management Professional Certificate', 'Google Project Management'],
+  ['Agile Scrum Master', 'Agile Scrum Master'],
+  ['Certificação em Liderança', 'Certificação em Liderança'],
+];
+const featuredLabCards = {
+  'airclaim-vault': ['AirClaim Vault', 'Travel Operations', 'Registro da interrupção do voo, evidências, despesas e comunicações em um único lugar.'],
+  'battery-passport-intake-desk': ['Battery Passport Intake Desk', 'Supply Chain & Compliance', 'Workbook para coletar dados de fornecedores, registrar evidências e identificar lacunas.'],
+  'sbom-drift-desk': ['SBOM Drift Desk', 'Software Supply Chain', 'Compara SBOMs CycloneDX e SPDX, identifica alterações e exporta evidências sem servidor.'],
+};
 const projectViews = {
   capacityone: { alt: 'Painel demonstrativo da capacidade da equipe no CapacityOne', caption: 'Demonstração de planejamento de capacidade' },
   'cronos-obsidian': { alt: 'Protótipo do Perfil Profissional Vivo com competências, metas e planos de desenvolvimento', caption: 'Protótipo do Perfil Profissional Vivo' },
   fluentway: { alt: 'Protótipo de uma aula de inglês com vídeo, vocabulário e prática no FluentWay', caption: 'Protótipo da experiência de aula' },
 };
-const practiceIcons = [AccountTreeOutlined, AutorenewOutlined, TimelineOutlined, InsightsOutlined, HubOutlined, ChecklistOutlined];
 const theme = createTheme({
-  palette: {
-    primary: { main: '#303236' },
-    background: { default: paper, paper: '#ffffff' },
-    text: { primary: ink, secondary: '#54575e' },
-    divider: '#d2d4d8',
-  },
-  typography: {
-    fontFamily: 'Calibri, Carlito, "Segoe UI", Arial, sans-serif',
-    h1: { fontWeight: 700, lineHeight: 1, letterSpacing: '-0.036em' },
-    h2: { fontWeight: 700, lineHeight: 1.1, letterSpacing: '-0.025em' },
-    h3: { fontWeight: 700, lineHeight: 1.16, letterSpacing: '-0.018em' },
-    button: { fontWeight: 700, textTransform: 'none' },
-  },
-  shape: { borderRadius: 8 },
-  components: {
-    MuiButton: { defaultProps: { disableElevation: true, disableRipple: true } },
-  },
+  palette: { mode: 'dark', primary: { main: '#0078d4' }, background: { default: '#1b1b1e', paper: '#26262b' } },
+  typography: { fontFamily: 'var(--font-body)' },
+  components: { MuiButton: { defaultProps: { disableElevation: true, disableRipple: true } } },
 });
 
-function Frame({ children, sx }) {
-  return (
-    <Container disableGutters maxWidth={false} sx={{ maxWidth: 1600, px: 'clamp(16px, 4.45vw, 72px)', ...sx }}>
-      {children}
-    </Container>
-  );
-}
-
-function Section({ children, id, tone = paper, sx }) {
-  return (
-    <Box component="section" id={id} sx={{ bgcolor: tone, py: { xs: 5, md: 8 }, ...sx }}>
-      <Frame>{children}</Frame>
-    </Box>
-  );
-}
-
-function Heading({ children, action }) {
-  return (
-    <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
-      <Typography component="h2" variant="h2" sx={{ fontSize: 'clamp(1.8rem, 2.55vw, 2.6rem)' }}>
-        {children}
-      </Typography>
-      {action}
-    </Stack>
-  );
-}
-
-function EditorialImage({ scene, sx }) {
-  return <Box component="img" src={path(`assets/portfolio/${scene}.jpg`)} alt="" loading="lazy" className="editorial-image" sx={sx} />;
+function EditorialImage({ scene }) {
+  return <img src={path('assets/portfolio/' + scene + '.jpg')} alt="" loading="lazy" className="editorial-image" />;
 }
 
 function ProjectPreview({ project }) {
   const view = projectViews[project.slug];
-  if (!view) return null;
   return (
     <figure className="project-preview">
-      <img src={path(`assets/portfolio/${project.slug}.jpg`)} alt={view.alt} loading="lazy" />
+      <img src={path('assets/portfolio/' + project.slug + '.jpg')} alt={view.alt} loading="lazy" />
       <figcaption>{view.caption}</figcaption>
     </figure>
   );
 }
 
-function TextLink({ children, href, label, sx }) {
+function Action({ href, children, primary = false, wa = false, newTab = false, arrow = false }) {
   return (
-    <Link href={href} aria-label={label} underline="hover"
-      sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, gap: 0.75, fontWeight: 700, textUnderlineOffset: 4, ...sx }}>
-      {children}<ArrowForward fontSize="small" aria-hidden="true" />
-    </Link>
+    <Button className={'site-button ' + (primary ? 'site-button-primary' : 'site-button-secondary')} href={href}
+      {...(newTab ? external : {})} startIcon={wa ? <WhatsApp aria-hidden="true" /> : undefined}
+      endIcon={arrow ? <ArrowForward aria-hidden="true" /> : newTab ? <ArrowOutward aria-hidden="true" /> : undefined}>
+      {children}
+    </Button>
   );
 }
 
-const headerLinks = [
-  ['Projetos', projectsPage],
-  ['Expertise', path('expertise/')],
-  ['Trajetória', trajectory],
-  ['Innovation Lab', innovationLab],
-];
-
-function Navigation({ mobile = false }) {
+function TextLink({ href, children, newTab = false }) {
   return (
-    <Stack component="nav" aria-label="Navegação principal" direction={mobile ? 'column' : 'row'}
-      spacing={mobile ? 0.5 : 1.5} sx={{ alignItems: mobile ? 'stretch' : 'center' }}>
-      {headerLinks.map(([label, href]) => (
-        <Button key={href} href={href} color="inherit"
-          sx={{ justifyContent: 'flex-start', px: 1.5, minHeight: 44, whiteSpace: 'nowrap', fontSize: { xs: '1rem', lg: '1.15rem' } }}>
-          {label}
-        </Button>
-      ))}
-      <Button variant="outlined" href={site.linkedin} {...external} endIcon={<ArrowOutward aria-hidden="true" />}
-        sx={{ minHeight: 44, fontSize: { xs: '1rem', lg: '1.15rem' }, ml: { md: 1 } }}>
-        LinkedIn
-      </Button>
-    </Stack>
+    <a className="site-text-link" href={href} {...(newTab ? external : {})}>
+      {children}{newTab ? <ArrowOutward aria-hidden="true" /> : <ArrowForward aria-hidden="true" />}
+    </a>
   );
 }
 
-function Header() {
+function BrandMark() {
+  return <img className="site-mark" src={path('assets/favicon.svg')} alt="" width="32" height="32" />;
+}
+
+function Header({ home = false, current }) {
+  const links = [
+    ['Cases', home ? '#cases' : projectsPage],
+    ['Método', home ? '#metodo' : path('#metodo')],
+    ['Trajetória', home ? '#trajetoria' : trajectory],
+    ['Innovation Lab', home ? '#innovation-lab' : innovationLab],
+  ];
+  const renderLinks = () => links.map(([label, href]) => (
+    <a key={label} href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>
+  ));
+  const HeaderElement = home ? AppBar : 'header';
   return (
     <>
-      <Button id="skip-link" variant="contained"
-        sx={{ position: 'fixed', top: 12, left: 12, zIndex: 1200, transform: 'translateY(-200%)', '&:focus': { transform: 'none' } }}>
-        Pular para o conteúdo
-      </Button>
-      <AppBar position="sticky" color="transparent" elevation={0}
-        sx={{ bgcolor: 'background.default', color: 'text.primary', borderBottom: 1, borderColor: 'divider' }}>
-        <Frame>
-          <Toolbar disableGutters sx={{ minHeight: { xs: 64, md: 76, lg: 80 }, justifyContent: 'space-between', gap: 2 }}>
-            <Link href={path('')} color="inherit" underline="none" aria-label={`${site.owner} — página inicial`}
-              sx={{ fontSize: 'clamp(1.25rem, 2vw, 1.95rem)', fontWeight: 700, letterSpacing: '-0.025em' }}>
-              {site.owner}
-            </Link>
-            <Box sx={{ display: { xs: 'none', md: 'block' } }}><Navigation /></Box>
-            <Box component="details" id="home-menu" sx={{ position: 'relative', display: { xs: 'block', md: 'none' } }}>
-              <Box component="summary" role="button" aria-label="Menu" aria-controls="home-mobile-links" sx={{
-                display: 'grid', placeItems: 'center', width: 44, height: 44, cursor: 'pointer',
-                border: 1, borderColor: 'divider', borderRadius: 1, listStyle: 'none',
-                '&::-webkit-details-marker': { display: 'none' },
-                '&:hover': { bgcolor: '#e9eef5' },
-              }}>
-                <Menu aria-hidden="true" />
-              </Box>
-              <Box id="home-mobile-links" sx={{
-                position: 'absolute', right: 0, top: 'calc(100% + 8px)', zIndex: 1, width: 'min(260px, calc(100vw - 32px))',
-                p: 1, bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 1, boxShadow: 2,
-              }}>
-                <Navigation mobile />
-              </Box>
-            </Box>
-          </Toolbar>
-        </Frame>
-      </AppBar>
-    </>
-  );
-}
-
-function Hero() {
-  return (
-    <Box component="section" aria-labelledby="home-title" sx={{ color: '#fff', bgcolor: charcoal }}>
-      <Frame sx={{
-        display: 'grid', gridTemplateColumns: { md: 'minmax(0, 1.22fr) minmax(0, 1fr)' },
-        alignItems: 'center', gap: { xs: 3.5, sm: 4, lg: 6 }, py: { xs: 4, md: 5.5 },
-      }}>
-        <Box sx={{ minWidth: 0, py: { md: 2 } }}>
-          <Box aria-hidden="true" sx={{ display: 'flex', gap: 0.5, mb: { xs: 2, md: 3 } }}>
-            {accents.map(color => <Box key={color} sx={{ width: 14, height: 3, bgcolor: color, borderRadius: 1 }} />)}
-          </Box>
-          <Typography id="home-title" component="h1" variant="h1"
-            sx={{ maxWidth: '22ch', textWrap: 'balance', fontSize: { xs: 'clamp(2.25rem, 8.8vw, 3.3rem)', md: 'clamp(2.8rem, 4.85vw, 4.7rem)' } }}>
-            {site.role}
-          </Typography>
-          <Typography sx={{ mt: { xs: 2, lg: 3 }, color: '#e1e2e5', maxWidth: '49ch', fontSize: 'clamp(1.12rem, 1.65vw, 1.45rem)', lineHeight: 1.46 }}>
-            Lidero, mentoro e capacito gerentes de projetos, além de transformar prioridades do portfólio em entregas previsíveis, com melhoria contínua e resultados mensuráveis.
-          </Typography>
-          <Stack direction="row" sx={{
-            alignItems: 'center', flexWrap: 'wrap', gap: { xs: 1, sm: 2.5, lg: 4 }, mt: { xs: 2.5, lg: 4 },
-          }}>
-            <Button href={projectsPage} variant="contained" size="large"
-              sx={{
-                bgcolor: '#f3f4f5', color: charcoal, '&:hover': { bgcolor: '#dfe1e5' }, px: { xs: 2, md: 3 },
-                minHeight: 48, fontSize: '1.1rem',
-              }}>
-              Ver cases
-            </Button>
-            <Button href={contactPage} variant="outlined" color="inherit"
-              sx={{ px: { xs: 1.5, lg: 2.25 }, minHeight: 48, borderColor: '#8a8d93', fontSize: '1.1rem', '&:hover': { bgcolor: '#ffffff12' } }}>
-              Fale comigo
-            </Button>
-          </Stack>
-        </Box>
-        <Box component="img" src={path('assets/profile.png')} alt="Marcelo Henrique Ramos em ambiente profissional"
-          fetchPriority="high" sx={{
-            width: '100%', maxWidth: { sm: 480 }, justifySelf: { sm: 'center', md: 'end' },
-            aspectRatio: { xs: '4 / 3', md: '1' }, display: 'block',
-            objectFit: 'cover', objectPosition: '50% 14%', borderRadius: 1.5,
-          }} />
-      </Frame>
-    </Box>
-  );
-}
-
-function Highlights() {
-  const [primary, ...secondary] = professionalHighlights;
-  const caseLink = item => `${projectsPage}#${item.id}`;
-  return (
-    <Section id="projetos-em-destaque" sx={{ pt: { xs: 3.5, md: 4.25 }, pb: { xs: 4.5, md: 6 } }}>
-      <Heading action={<TextLink href={projectsPage} sx={{ fontSize: { lg: '1.2rem' } }}>Todos os cases</TextLink>}>Projetos em destaque</Heading>
-      <Divider sx={{ mt: { xs: 1, md: 2 } }} />
-      <Box sx={{
-        display: 'grid', gridTemplateColumns: { md: 'minmax(0, 1.17fr) minmax(0, 1fr)' },
-        gap: { xs: 1, md: 4, lg: 5 }, mt: { xs: 2.5, md: 4 },
-      }}>
-        <Box component="article" sx={{ pr: { md: 4 }, borderRight: { md: 1 }, borderColor: 'divider' }}>
-          <Typography component="h3" variant="h3" sx={{ fontSize: 'clamp(1.58rem, 2.8vw, 2.65rem)' }}>{primary.title}</Typography>
-          <Typography color="text.secondary" sx={{ mt: 1.5, fontSize: 'clamp(1rem, 1.55vw, 1.5rem)' }}>{primary.summary}</Typography>
-          <Box sx={{ mt: { xs: 0.5, md: 1.5 } }}>
-            <TextLink href={caseLink(primary)} sx={{ fontSize: { lg: '1.2rem' } }}>Ver case de governança</TextLink>
-          </Box>
-        </Box>
-        <Stack spacing={1}>
-          <EditorialImage scene="governanca" sx={{ aspectRatio: '3 / 1' }} />
-          <Stack divider={<Divider />}>
-            {secondary.map(item => (
-              <Link key={item.id} href={caseLink(item)} color="text.primary" underline="hover"
-                sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, minHeight: 54, py: 1, textUnderlineOffset: 4 }}>
-                <Typography component="h3" variant="h3" sx={{ fontSize: 'clamp(1.15rem, 1.9vw, 1.65rem)' }}>{item.title}</Typography>
-                <ArrowForward aria-hidden="true" sx={{ flexShrink: 0 }} />
-              </Link>
-            ))}
-          </Stack>
-        </Stack>
-      </Box>
-    </Section>
-  );
-}
-
-function PortfolioCard({ title, text, href, label, cover, icon: Icon }) {
-  return (
-    <Card component="article" variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {cover && <Box component="img" src={path(cover.image)} alt={cover.imageAlt} loading="lazy" sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />}
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', flex: 1, alignItems: 'flex-start', p: { xs: 2, md: 3 } }}>
-        {Icon && <Icon aria-hidden="true" sx={{ mb: 1.5, fontSize: 25 }} />}
-        <Typography component="h3" variant="h3" sx={{ fontSize: '1.22rem' }}>{title}</Typography>
-        <Typography color="text.secondary" sx={{ mt: 1, mb: href ? 1 : 0, flex: 1 }}>{text}</Typography>
-        {href && <TextLink href={href} label={label}>{label}</TextLink>}
-      </CardContent>
-    </Card>
-  );
-}
-
-function SupportingSections() {
-  return (
-    <>
-      <Section id="projetos-autorais" sx={{ borderTop: 1, borderColor: 'divider' }}>
-        <Heading action={<TextLink href={`${projectsPage}#projetos-autorais`}>Explorar projetos autorais</TextLink>}>Projetos autorais</Heading>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>Produtos que idealizei e desenvolvi.</Typography>
-        <Grid container spacing={{ xs: 2, md: 4 }} sx={{ mt: 3 }}>
-          {projects.filter(item => item.authored).map((item, index) => (
-            <Grid key={item.slug} size={{ xs: 12, md: 4 }}>
-              <Card component="article" variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column', borderTop: `3px solid ${accents[index + 1]}` }}>
-                <ProjectPreview project={item} />
-                <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                  <Typography component="h3" variant="h3" sx={{ fontSize: '1.55rem' }}>{item.name}</Typography>
-                  <Typography color="text.secondary" sx={{ my: 1, fontSize: '1.07rem', flex: 1 }}>{item.summary}</Typography>
-                  <TextLink href={path(`projetos/${item.slug}/`)}>Conhecer {item.name}</TextLink>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Section>
-      <Section id="expertise" tone={mutedSurface}>
-        <Heading action={<TextLink href={path('expertise/')}>Ver expertise</TextLink>}>Expertise</Heading>
-        <Grid container spacing={{ xs: 2, md: 3 }} sx={{ mt: 3 }}>
-          {practiceAreas.map((item, index) => {
-            const Icon = practiceIcons[index % practiceIcons.length];
-            return (
-              <Grid key={item.title} size={{ xs: 12, sm: 6, md: 4 }} sx={{ borderTop: 1, borderColor: 'divider', pt: 2 }}>
-                <Typography component="h3" variant="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '1.35rem' }}>
-                  <Icon fontSize="small" aria-hidden="true" />{item.title}
-                </Typography>
-                <Typography color="text.secondary" sx={{ mt: 1 }}>{item.text}</Typography>
-              </Grid>
-            );
-          })}
-        </Grid>
-      </Section>
-      <Section>
-        <Heading action={<TextLink href={projectsPage}>Explorar projetos</TextLink>}>Outros projetos selecionados</Heading>
-        <Grid container spacing={2} sx={{ mt: 3 }}>
-          {projects.filter(item => item.published && !item.authored).map(item => (
-            <Grid key={item.slug} size={{ xs: 12, sm: 6 }}>
-              <PortfolioCard title={item.name} text={item.summary} href={path(`projetos/${item.slug}/`)} label={`Ver case: ${item.name}`}
-                icon={item.slug === 'integracao-erp-crm' ? HubOutlined : InsightsOutlined} />
-            </Grid>
-          ))}
-        </Grid>
-      </Section>
-      <Section tone={mutedSurface}>
-        <Heading>Como conduzo projetos</Heading>
-        <Box className="editorial-split" sx={{ mt: 3 }}>
-          <EditorialImage scene="metodo" />
-          <Stack spacing={1} divider={<Divider />}>
-            {method.map(item => (
-              <Box key={item.title} component="article" sx={{ py: 1 }}>
-                <Typography component="h3" variant="h3" sx={{ fontSize: '1.3rem' }}>{item.title}</Typography>
-                <Typography color="text.secondary" sx={{ mt: 0.5 }}>{item.text}</Typography>
-              </Box>
-            ))}
-          </Stack>
-        </Box>
-      </Section>
-      <Section>
-        <Heading>Trajetória profissional</Heading>
-        <Typography color="text.secondary" sx={{ mt: 2, maxWidth: '68ch' }}>
-          Atualmente lidero a célula de CRM, acompanhando outros gerentes de projeto e a governança do portfólio,
-          com foco em prioridades, riscos e previsibilidade das entregas.
-        </Typography>
-        <Stack direction="row" sx={{ flexWrap: 'wrap', mt: 1, columnGap: 2 }}>
-          <TextLink href={trajectory}>Conhecer trajetória</TextLink>
-          <TextLink href={path('sobre/#credenciais')}><WorkspacePremiumOutlined aria-hidden="true" fontSize="small" />Ver {profile.certifications.length} credenciais profissionais</TextLink>
-          <TextLink href={path('sobre/#recomendacoes')}><ForumOutlined aria-hidden="true" fontSize="small" />Ver {profile.recommendationCount} recomendações no LinkedIn</TextLink>
-        </Stack>
-        <Divider sx={{ my: 3 }} />
-        <Typography component="h3" variant="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '1.35rem' }}>
-          <AccountTreeOutlined aria-hidden="true" fontSize="small" />Microsoft Dynamics 365, Azure e Power Platform
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1, maxWidth: '68ch' }}>
-          Ecossistema de atuação em projetos corporativos de ERP, CRM, automação e integrações, com foco em liderança e governança de entregas.
-        </Typography>
-        <TextLink href={path('expertise/')}>Ver ecossistemas e ferramentas</TextLink>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          Microsoft, Dynamics 365, Azure e Power Platform são marcas da Microsoft Corporation. Este portfólio é independente.
-        </Typography>
-      </Section>
-      <Section id="innovation-lab" tone={mutedSurface}>
-        <Heading action={<TextLink href={innovationLab}>Abrir Innovation Lab</TextLink>}>Innovation Lab</Heading>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>Produtos digitais criados a partir de problemas reais.</Typography>
-        <Grid container spacing={2} sx={{ mt: 3 }}>
-          {products.filter(item => item.homeFeatured).map(item => (
-            <Grid key={item.slug} size={{ xs: 12, sm: 6, md: 4 }}>
-              <PortfolioCard title={item.name} text={item.summary} cover={item} href={path(`innovation-lab/${item.slug}/`)} label={`Ver solução: ${item.name}`} />
-            </Grid>
-          ))}
-        </Grid>
-      </Section>
-      <Section>
-        <Box className="editorial-split">
-          <Box>
-            <Heading>Fale comigo</Heading>
-            <Typography color="text.secondary" sx={{ mt: 1, maxWidth: '45ch' }}>Quer conversar sobre um projeto ou trocar ideias sobre gestão de portfólio?</Typography>
-            <TextLink href={contactPage}>Ir para o formulário</TextLink>
-          </Box>
-          <EditorialImage scene="contato" sx={{ aspectRatio: '2 / 1' }} />
-        </Box>
-      </Section>
+      <a className="site-skip" id="skip-link" href="#main">Pular para o conteúdo</a>
+      <HeaderElement className="site-header" {...(home ? { position: 'sticky', color: 'transparent', elevation: 0 } : {})}>
+        <div className="site-wrap site-header-inner">
+          <a className="site-brand" href={path('')} aria-label={site.owner + ' — página inicial'}><BrandMark />{site.owner}</a>
+          <nav className="site-nav" aria-label="Navegação principal">
+            {renderLinks()}
+            <a className="site-button site-button-primary" href={contactPage}>Fale comigo</a>
+          </nav>
+          <details className="site-menu" id="site-menu">
+            <summary role="button" aria-label="Abrir menu" aria-controls="menu-movel" aria-expanded="false"><Menu aria-hidden="true" /></summary>
+            <nav id="menu-movel" aria-label="Navegação principal">
+              {renderLinks()}
+              <a className="site-button site-button-primary" href={contactPage}>Fale comigo</a>
+            </nav>
+          </details>
+        </div>
+      </HeaderElement>
     </>
   );
 }
 
 function Footer() {
+  const links = [['Projetos', projectsPage], ['Expertise', path('expertise/')], ['Sobre', trajectory], ['Innovation Lab', innovationLab], ['Contato', contactPage]];
   return (
-    <Box component="footer" sx={{ bgcolor: charcoal, color: '#fff' }}>
-      <Frame sx={{ py: { xs: 4, md: 5 } }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', gap: 2, alignItems: { sm: 'center' } }}>
-          <Box>
-            <Typography sx={{ fontSize: '1.3rem', fontWeight: 750 }}>{site.owner}</Typography>
-            <Typography sx={{ color: '#d0d2d6' }}><span id="year" /> · {site.location}</Typography>
-          </Box>
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
-            <Button href={path('contato/')} color="inherit" sx={{ minHeight: 44 }}>Contato</Button>
-            <Button href={site.whatsapp} color="inherit" startIcon={<WhatsApp aria-hidden="true" />} sx={{ minHeight: 44 }}>WhatsApp</Button>
-            <Button href={site.linkedin} {...external} color="inherit" endIcon={<ArrowOutward aria-hidden="true" />} sx={{ minHeight: 44 }}>LinkedIn</Button>
-          </Stack>
-        </Stack>
-      </Frame>
-    </Box>
+    <footer className="site-footer">
+      <div className="site-wrap">
+        <div className="site-footer-main">
+          <p>© <span id="year">2026</span> {site.owner} · Ribeirão Preto/SP</p>
+          <nav aria-label="Navegação do rodapé">
+            {links.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
+            <a href={site.linkedin} {...external}>LinkedIn</a>
+          </nav>
+        </div>
+        <p className="site-disclaimer">{disclaimer}</p>
+      </div>
+    </footer>
   );
 }
 
+function Hero() {
+  const results = [
+    [profile.certifications.length, 'credenciais · PMI, Google, Vanzolini e PUCRS', trajectory + '#credenciais'],
+    [profile.recommendationCount, 'recomendações de líderes e pares no LinkedIn', trajectory + '#recomendacoes'],
+    [education.length, 'formações em Computação, Cloud e gestão ágil', '#formacao'],
+    [projects.filter(project => project.published).length, 'cases documentados', '#cases'],
+  ];
+  return (
+    <section className="site-hero" aria-labelledby="home-title">
+      <div className="site-wrap">
+        <div className="site-hero-grid">
+          <div className="site-hero-copy">
+            <p className="site-eyebrow site-hero-eyebrow">PMO · Portfólio · Governança</p>
+            <h1 id="home-title">{site.role}</h1>
+            <p className="site-hero-lead">Lidero, mentoro e capacito gerentes de projetos, além de transformar prioridades do portfólio em entregas previsíveis, com melhoria contínua e resultados mensuráveis.</p>
+            <div className="site-actions">
+              <Action href="#cases" primary arrow>Ver cases</Action>
+              <Action href={site.whatsapp} wa>Conversar no WhatsApp</Action>
+            </div>
+          </div>
+          <div className="site-portrait-stage" data-portrait-stage>
+            <div className="site-portrait-card" data-portrait-card>
+              <div className="site-portrait-frame">
+                <img src={path('assets/portfolio/retrato.webp')} alt={site.owner + ' em ambiente profissional'} width="636" height="641" fetchPriority="high" />
+              </div>
+              <span className="site-portrait-location">{site.location}</span>
+              <div className="site-portrait-badge">
+                <BrandMark />
+                <div><strong>Governança de portfólio</strong><span>CRM · Dynamics 365</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul className="site-proof" aria-label="Portfólio em números">
+          {results.map(([count, text, href]) => (
+            <Card key={text} component="li" variant="outlined" className="site-card">
+              <a href={href}><strong>{count}</strong><span>{text}</span></a>
+            </Card>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Ecosystem() {
+  return (
+    <div className="site-ecosystem">
+      <div className="site-wrap">
+        <a className="site-eyebrow" href={path('expertise/')}>Ecossistema</a>
+        {ecosystem.map(name => <Chip key={name} label={name} className="site-chip" variant="outlined" />)}
+      </div>
+    </div>
+  );
+}
+
+function Heading({ marker, children, action, id }) {
+  return (
+    <div className="site-heading">
+      <div><p className="site-eyebrow site-section-marker">{marker}</p><h2 id={id}>{children}</h2></div>
+      {action}
+    </div>
+  );
+}
+
+function Cases() {
+  const primary = professionalHighlights[0];
+  const order = ['capacityone', 'integracao-erp-crm', 'cronos-obsidian', 'work-intelligence-hub', 'fluentway'];
+  const authored = projects.filter(project => project.authored);
+  return (
+    <section className="site-section site-section-cases" id="cases" aria-labelledby="cases-title">
+      <div className="site-wrap">
+        <Heading id="cases-title" marker="01 — Cases profissionais" action={<Action href={projectsPage} arrow>Todos os cases</Action>}>
+          Governança que vira entrega.
+        </Heading>
+        <Card component="article" className="site-card site-feature" variant="outlined">
+          <div>
+            <div className="site-feature-tags"><span>Dynamics 365 Sales</span><span>Case em destaque</span></div>
+            <h3>{primary.title}</h3>
+            <p>Mentoria de gerentes de projeto, testes contínuos e critérios de aceite por sprint para tornar a implantação previsível.</p>
+            <dl className="site-feature-facts">
+              <div><dt>Papel</dt><dd>Líder da célula</dd></div>
+              <div><dt>Método</dt><dd>Ágil + aceite</dd></div>
+              <div><dt>Evidência</dt><dd>Rastreabilidade de testes e aceites</dd></div>
+            </dl>
+            <TextLink href={projectsPage + '#' + primary.id}>Ler o case</TextLink>
+          </div>
+          <img className="site-case-scene" src={path('assets/portfolio/pilha-de-governanca.webp')} alt="" width="686" height="562" loading="lazy" />
+        </Card>
+        <ol className="site-case-list site-card" start="2">
+          {order.map((slug, index) => {
+            const project = projects.find(item => item.slug === slug);
+            return (
+              <li key={slug}>
+                <a className="site-case-row" href={path('projetos/' + slug + '/')}>
+                  <span className="site-case-number" aria-hidden="true">0{index + 2}</span>
+                  <div className="site-case-name"><h3>{project.name}</h3><p>{project.category}{project.authored && ' · Projeto autoral'}</p></div>
+                  <p className="site-case-summary">{project.summary}</p>
+                  <ArrowForward className="site-case-arrow" aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+        <details className="site-author-preview" id="projetos-autorais">
+          <summary>Ver prévias dos projetos autorais</summary>
+          <div className="site-areas">
+            {authored.map(project => (
+              <Card key={project.slug} component="article" variant="outlined" className="site-card site-author-card">
+                <ProjectPreview project={project} />
+                <h3>{project.name}</h3>
+                <TextLink href={path('projetos/' + project.slug + '/')}>Conhecer {project.name}</TextLink>
+              </Card>
+            ))}
+          </div>
+        </details>
+      </div>
+    </section>
+  );
+}
+
+function Method() {
+  const stepTitles = ['Alinhar', 'Planejar & governar', 'Entregar & validar', 'Encerrar & evoluir'];
+  return (
+    <section className="site-section site-section-method site-section-alt" id="metodo" aria-labelledby="method-title">
+      <div className="site-wrap">
+        <Heading id="method-title" marker="02 — Como conduzo projetos">Preditivo, ágil ou híbrido — conforme o risco de cada projeto.</Heading>
+        <ol className="site-steps">
+          {method.map((item, index) => (
+            <Card key={item.title} component="li" variant="outlined" className="site-card site-step">
+              <span aria-hidden="true" className="site-step-number">{index + 1}</span>
+              <h3>{stepTitles[index]}</h3><p>{item.text}</p>
+            </Card>
+          ))}
+        </ol>
+        <div className="site-areas-heading" id="expertise">
+          <h3>Áreas de atuação</h3><TextLink href={path('expertise/')}>Ver expertise</TextLink>
+        </div>
+        <div className="site-areas">
+          {practiceAreas.map(item => (
+            <Card key={item.title} component="article" variant="outlined" className={'site-card site-area ' + (item.title === 'Microsoft Dynamics 365 CRM' ? 'site-area-crm' : '')}>
+              <h4>{item.title}</h4><p>{item.text}</p>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Journey() {
+  const credentials = credentialHighlights.map(([sourceName, title]) => ({ ...profile.certifications.find(item => item.name === sourceName), title }));
+  return (
+    <section className="site-section site-section-journey" id="trajetoria" aria-labelledby="journey-title">
+      <div className="site-wrap site-journey-grid">
+        <div>
+          <Heading id="journey-title" marker="03 — Trajetória">Da Ciência da Computação à liderança do portfólio de CRM.</Heading>
+          <p className="site-journey-lead">Atualmente lidero a célula de CRM, acompanhando outros gerentes de projeto e a governança do portfólio, com foco em prioridades, riscos e previsibilidade das entregas. Uso o PMBOK como referência e combino práticas ágeis, preditivas e híbridas conforme o contexto.</p>
+          <ol className="site-timeline" id="formacao">
+            {education.map(([title, label]) => <li key={title}><strong>{title}</strong><span>{label}</span></li>)}
+          </ol>
+          <div className="site-journey-links">
+            <TextLink href={trajectory}>Conhecer trajetória</TextLink>
+            <TextLink href={site.linkedin} newTab>Trajetória completa no LinkedIn</TextLink>
+          </div>
+        </div>
+        <div>
+          <div className="site-credentials">
+            <h3>Credenciais em destaque</h3>
+            <ul>
+              {credentials.map(item => (
+                <Card key={item.title} component="li" className="site-card" variant="outlined">
+                  <strong>{item.title}</strong>
+                  <p>{item.issuer} · {item.issued.slice(-4)}{item.kind?.startsWith('Curso introdutório') && ' · Curso introdutório'}</p>
+                </Card>
+              ))}
+              <Card component="li" className="site-card site-credentials-more" variant="outlined">
+                <a href={trajectory + '#credenciais'}>
+                  <span><strong>+ {profile.certifications.length - credentials.length} credenciais</strong><small>Ver lista completa</small></span>
+                  <ArrowForward aria-hidden="true" />
+                </a>
+              </Card>
+            </ul>
+          </div>
+          <div className="site-recommendations">
+            <h3>O que dizem as recomendações</h3>
+            {profile.recommendations.map(item => (
+              <Card key={item.author} component="figure" variant="outlined" className="site-card">
+                <blockquote>{item.summary}</blockquote>
+                <figcaption>Síntese da recomendação de {item.author}</figcaption>
+              </Card>
+            ))}
+            <TextLink href={trajectory + '#recomendacoes'}>Ler as {profile.recommendationCount} recomendações</TextLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Innovation() {
+  return (
+    <section className="site-section site-section-lab site-section-alt" id="innovation-lab" aria-labelledby="lab-title">
+      <div className="site-wrap">
+        <Heading id="lab-title" marker="04 — Innovation Lab" action={<Action href={innovationLab} arrow>Abrir o Innovation Lab</Action>}>
+          Produtos criados a partir de problemas reais.
+        </Heading>
+        <div className="site-areas">
+          {products.filter(item => item.homeFeatured).map(item => {
+            const [name, category, summary] = featuredLabCards[item.slug];
+            return (
+              <Card key={item.slug} component="article" variant="outlined" className="site-card site-lab-card">
+                <p className="site-eyebrow">{category}</p>
+                <h3>{name}</h3><p>{summary}</p>
+                <TextLink href={path('innovation-lab/' + item.slug + '/')}>Ver solução</TextLink>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ContactCallout() {
+  return (
+    <section className="site-section site-section-contact" id="contato" aria-labelledby="contact-callout-title">
+      <div className="site-wrap">
+        <Card className="site-card site-contact-panel" variant="outlined">
+          <div>
+            <Heading id="contact-callout-title" marker="05 — Contato">Vamos conversar sobre o seu portfólio de projetos?</Heading>
+            <p>PMO, governança de portfólio e projetos de CRM em Dynamics 365.</p>
+            <div className="site-actions">
+              <Action href={site.whatsapp} primary wa>Conversar no WhatsApp</Action>
+              <Action href={site.linkedin} newTab>Conectar no LinkedIn</Action>
+            </div>
+            <TextLink href={contactPage}>Enviar uma mensagem pelo formulário</TextLink>
+          </div>
+          <img className="site-contact-mark" src={path('assets/portfolio/marca-3d.webp')} alt="" width="606" height="357" loading="lazy" />
+        </Card>
+      </div>
+    </section>
+  );
+}
 function ProfessionalCases() {
   return (
     <section className="section section-soft">
@@ -562,14 +543,15 @@ function ExpertiseAreas() {
 }
 
 function ContactOptions() {
+  const enabled = Boolean(site.contactForm);
   return (
     <section className="section container contact-section" id="fale-comigo" aria-labelledby="contact-title">
       <div className="contact-layout">
-        <div>
+        <div className="contact-form-panel">
           <h2 id="contact-title">Fale comigo</h2>
           <p>Conte um pouco sobre o que você tem em mente.</p>
-          <form className="contact-form" method="post" action={site.contactForm || undefined}>
-            <fieldset disabled={!site.contactForm} aria-label="Dados da mensagem">
+          <form className="contact-form" method="post" action={site.contactForm || undefined} aria-describedby="contact-privacy">
+            <fieldset disabled={!enabled} aria-label="Dados da mensagem">
               <label htmlFor="contact-name">Nome</label>
               <input id="contact-name" name="name" autoComplete="name" required maxLength={120} />
               <label htmlFor="contact-email">E-mail</label>
@@ -577,11 +559,14 @@ function ContactOptions() {
               <label htmlFor="contact-message">Mensagem</label>
               <textarea id="contact-message" name="message" rows={6} required maxLength={4000} />
               <input type="hidden" name="_subject" value="Novo contato pelo portfólio" />
-              <div hidden><input name="_honey" tabIndex={-1} autoComplete="off" aria-label="Deixe este campo vazio" /></div>
+              <input type="hidden" name="_next" value={site.baseUrl + '/contato/?envio=recebido#fale-comigo'} />
+              <input type="hidden" name="_captcha" value="false" />
+              <div className="contact-trap" aria-hidden="true"><input name="_honey" tabIndex={-1} autoComplete="off" /></div>
               <button className="button button-primary" type="submit">Enviar mensagem</button>
             </fieldset>
-            <p className="contact-note">{site.contactForm
-              ? 'Seu nome, e-mail e mensagem serão encaminhados pelo FormSubmit para que eu possa responder.'
+            <p className="contact-status" role="status" aria-live="polite" aria-atomic="true" />
+            <p className="contact-note" id="contact-privacy">{enabled
+              ? 'O FormSubmit encaminha seu nome, e-mail e mensagem para que eu possa responder.'
               : 'O envio por e-mail está temporariamente indisponível. Para falar comigo, use o WhatsApp ou o LinkedIn.'}</p>
           </form>
         </div>
@@ -600,18 +585,13 @@ function ContactOptions() {
 
 const cache = createCache({ key: 'portfolio' });
 const { extractCritical } = createEmotionServer(cache);
-const styles = {
-  'a:focus-visible, button:focus-visible, summary:focus-visible': { outline: '3px solid #5e98ff', outlineOffset: 4 },
-  '#main:focus': { outline: 'none' },
-};
 const metadata = readFileSync(file('scripts/home-head.html'), 'utf8').trim().replaceAll('\r\n', '\n');
 const markup = renderToStaticMarkup(
   <CacheProvider value={cache}>
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <GlobalStyles styles={styles} />
-      <Header />
-      <main id="main" tabIndex={-1}><Hero /><Highlights /><SupportingSections /></main>
+      <Header home />
+      <main id="main" tabIndex={-1}><Hero /><Ecosystem /><Cases /><Method /><Journey /><Innovation /><ContactCallout /></main>
       <Footer />
       <script src={path('app.js')} defer />
     </ThemeProvider>
@@ -620,6 +600,24 @@ const markup = renderToStaticMarkup(
 const { html, css } = extractCritical(markup);
 const document = name => readFileSync(file(name), 'utf8').replaceAll('\r\n', '\n');
 const render = component => renderToStaticMarkup(component).replaceAll('</article>', '</article>\n').replaceAll('</section>', '</section>\n');
+function updatePageChrome(page, name) {
+  const chrome = /(<body\b[^>]*>)[\s\S]*?(?=<main\b)/;
+  const footer = /<footer\b[\s\S]*?<\/footer>/;
+  if (!chrome.test(page) || !footer.test(page)) throw new Error(`Estrutura de navegação ausente: ${name}`);
+  const current = path(name.replace(/index\.html$/, ''));
+  const rendered = page
+    .replace(/(<meta name="theme-color" content=")[^"]+/, (_, prefix) => prefix + '#1b1b1e')
+    .replace(chrome, (_, body) => {
+      const opening = body.includes('class="portfolio-inner"') ? body : body.replace('<body', '<body class="portfolio-inner"');
+      return opening + render(<Header current={current} />);
+    })
+    .replace(footer, () => render(<Footer />));
+  if (rendered.includes('/assets/portfolio-inner.css')) return rendered;
+  const styles = ['portfolio.css', 'portfolio-inner.css'].map(name => `<link rel="stylesheet" href="${path('assets/' + name)}">`).join('');
+  return rendered
+    .replace('<link rel="stylesheet"', `<link rel="stylesheet" href="${path('assets/tokens.css')}"><link rel="stylesheet"`)
+    .replace('</head>', styles + '</head>');
+}
 function updateBlock(page, key, component) {
   const start = `<!-- ${key}:start -->`;
   const end = `<!-- ${key}:end -->`;
@@ -630,7 +628,7 @@ function updateBlock(page, key, component) {
 }
 const projectsDocument = updateBlock(document('projetos/index.html'), 'professional-highlights', <ProfessionalCases />);
 const outputs = new Map([
-  ['index.html', `<!doctype html>\n<html lang="pt-BR">\n<head>\n${metadata}\n</head>\n<body>\n${html.replace(/(<\/(?:header|section|main|footer)>)/g, '$1\n')}\n</body>\n</html>\n`],
+  ['index.html', `<!doctype html>\n<html lang="pt-BR">\n<head>\n${metadata}\n</head>\n<body class="portfolio-home">\n${html.replace(/(<\/(?:header|section|main|footer)>)/g, '$1\n')}\n</body>\n</html>\n`],
   ['projetos/index.html', updateBlock(projectsDocument, 'project-catalog', <ProjectsCatalog />)],
   ['sobre/index.html', updateBlock(document('sobre/index.html'), 'about-proof', <AboutProof />)],
   ['expertise/index.html', updateBlock(document('expertise/index.html'), 'expertise-areas', <ExpertiseAreas />)],
@@ -652,14 +650,36 @@ for (const project of projects.filter(item => item.authored)) {
     });
   outputs.set(name, updateBlock(page, 'authored-case', <AuthoredCase project={project} />));
 }
+const innerPages = [
+  'projetos/index.html', 'sobre/index.html', 'expertise/index.html', 'innovation-lab/index.html', 'contato/index.html',
+  ...projects.filter(item => item.published).map(item => `projetos/${item.slug}/index.html`),
+  ...products.map(item => `innovation-lab/${item.slug}/index.html`),
+];
+for (const name of innerPages) outputs.set(name, updatePageChrome(outputs.get(name) ?? document(name), name));
+for (const name of ['inter', 'inter-tight']) {
+  const dependencies = `node_modules/@fontsource-variable/${name}/`;
+  outputs.set(`assets/${name}-latin.woff2`, readFileSync(file(`${dependencies}files/${name}-latin-wght-normal.woff2`)));
+  outputs.set(`assets/${name}-OFL.txt`, readFileSync(file(dependencies + 'LICENSE'), 'utf8').replaceAll('\r\n', '\n'));
+}
+const versionedAssets = ['app.js', 'assets/favicon.svg', 'assets/home.css', 'assets/tokens.css', 'assets/portfolio.css', 'assets/portfolio-inner.css'];
+const version = createHash('sha256');
+for (const name of versionedAssets) {
+  const content = outputs.get(name) ?? readFileSync(file(name), 'utf8').replaceAll('\r\n', '\n');
+  version.update(content);
+}
+const revision = version.digest('hex').slice(0, 12);
+const publicAsset = /(href|src)="([^"?#]*(?:\/app\.js|\/assets\/(?:favicon\.svg|(?:home|tokens|portfolio|portfolio-inner)\.css)))(?:\?v=[a-f\d]+)?"/g;
 for (const [name, content] of outputs) {
   const target = file(name);
+  const emitted = name.endsWith('.html')
+    ? content.replace(publicAsset, (_, attribute, url) => `${attribute}="${url}?v=${revision}"`)
+    : content;
   if (process.argv.includes('--check')) {
-    const found = Buffer.isBuffer(content) ? readFileSync(target) : readFileSync(target, 'utf8').replaceAll('\r\n', '\n');
-    if (Buffer.isBuffer(content) ? !content.equals(found) : content !== found) {
+    const found = Buffer.isBuffer(emitted) ? readFileSync(target) : readFileSync(target, 'utf8').replaceAll('\r\n', '\n');
+    if (Buffer.isBuffer(emitted) ? !emitted.equals(found) : emitted !== found) {
       throw new Error(`${name} desatualizado. Execute npm run build.`);
     }
   } else {
-    writeFileSync(target, content);
+    writeFileSync(target, emitted);
   }
 }

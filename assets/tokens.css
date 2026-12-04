@@ -1,0 +1,40 @@
+@font-face {
+  font-family: Inter;
+  src: url("./inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter Tight";
+  src: url("./inter-tight-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --site-bg: #1b1b1e;
+  --site-alt: #202024;
+  --site-surface: #26262b;
+  --site-inset: #1f1f23;
+  --site-footer: #18181b;
+  --site-line: #2e2e34;
+  --site-border: #36363d;
+  --site-edge: #44444c;
+  --site-text: #f2f2f3;
+  --site-muted: #b4b4bb;
+  --site-caption: #9c9ca4;
+  --site-action: #0078d4;
+  --site-link: #6cc4ff;
+  --site-link-hover: #a8dbff;
+  --signal-red: #f25022;
+  --signal-green: #7fba00;
+  --signal-blue: #00a4ef;
+  --signal-yellow: #ffb900;
+  --font-head: "Inter Tight", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, Calibri, sans-serif;
+  --site-shadow: inset 0 1px 0 #ffffff0f, 0 1px 2px #0006, 0 12px 28px -12px #0009;
+  --site-lift: inset 0 1px 0 #ffffff14, 0 2px 4px #0006, 0 28px 56px -18px #000c;
+  --site-action-shadow: inset 0 1px 0 #ffffff38, 0 1px 2px #0006, 0 10px 24px -8px #0078d48c;
+}
