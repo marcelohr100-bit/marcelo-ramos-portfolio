@@ -6,7 +6,9 @@ const checks=[]; function check(name,cond){checks.push({name,ok:Boolean(cond)});
 const index=read('index.html'), app=read('app.js'), projects=read('projetos/index.html'), about=read('sobre/index.html'), expertise=read('expertise/index.html'), contact=read('contato/index.html'), dataSource=read('data.js'), robots=read('robots.txt'), sitemap=read('sitemap.xml');
 const sandbox={window:{}};vm.createContext(sandbox);vm.runInContext(dataSource,sandbox);const data=sandbox.window.PORTFOLIO_DATA;
 check('Branding antigo ausente da Home',!index.includes('Product & Project Studio'));
-check('Hero executivo',/<h1\b[^>]*>Gerente de PMO e Portfólio de Projetos<\/h1>/.test(index));
+const hero=index.match(/<section[^>]*aria-labelledby="home-title"[^>]*>.*?<\/section>/s)?.[0]??'';
+check('Hero aberto a diferentes funções',hero.includes(`>${data.site.role}</h1>`)&&!hero.includes(`>${data.site.owner}<`)&&!index.includes('"jobTitle"'));
+check('Mensagem de liderança preservada',hero.includes('Lidero, mentoro e capacito gerentes de projetos, além de transformar prioridades do portfólio em entregas previsíveis, com melhoria contínua e resultados mensuráveis.'));
 check('Título editorial de projetos estático na Home',index.includes('Projetos em destaque'));
 check('Home renderizada com Material UI',index.includes('MuiAppBar-root')&&index.includes('MuiButton-root')&&index.includes('/assets/home.css')&&exists('assets/home.css'));
 check('Home serve o retrato original',index.includes('src="/marcelo-ramos-portfolio/assets/profile.png"'));
@@ -40,6 +42,8 @@ check('Três produtos autorais no destaque',authored.map(item=>item.slug).join('
 for(const item of authored) {
   const casePage=read(`projetos/${item.slug}/index.html`);
   check(`Autoria e descrição: ${item.name}`,casePage.includes(item.role)&&casePage.includes(item.summary)&&index.includes(item.summary)&&projects.includes(item.summary));
+  const preview=`assets/portfolio/${item.slug}.jpg`;
+  check(`Prévia autoral: ${item.name}`,exists(preview)&&[index,projects,casePage].every(page=>page.includes(`${preview}" alt="`)&&page.includes('<figcaption>')));
 }
 for(const f of ['projetos/index.html','projetos/capacityone/index.html','projetos/cronos-obsidian/index.html','projetos/integracao-erp-crm/index.html','projetos/fluentway/index.html','projetos/work-intelligence-hub/index.html','expertise/index.html','sobre/index.html','innovation-lab/index.html','contato/index.html','sitemap.xml','robots.txt','assets/og-cover.png']) check(`Arquivo: ${f}`,exists(f));
 const strategic=['index.html','projetos/index.html','expertise/index.html','sobre/index.html','innovation-lab/index.html','projetos/capacityone/index.html','projetos/cronos-obsidian/index.html','projetos/integracao-erp-crm/index.html','projetos/fluentway/index.html','projetos/work-intelligence-hub/index.html'];
@@ -61,6 +65,10 @@ check('Ethical Hacking com Udemy',data.profile.certifications.some(x=>x.name==='
 check('6 recomendações registradas',data.profile.recommendationCount===6&&about.includes('6 recomendações recebidas')&&index.includes('Ver 6 recomendações no LinkedIn'));check('Sínteses preservadas',data.profile.recommendations.length===3&&data.profile.recommendations.every(x=>about.includes(x.author)));
 check('LinkedIn presente',index.includes(data.site.linkedin));
 check('Contato direto via WhatsApp',/^https:\/\/wa\.me\/55\d{11}$/.test(data.site.whatsapp)&&[index,contact].every(page=>page.includes(`href="${data.site.whatsapp}"`)));
+check('Formulário com três campos obrigatórios',index.includes('/contato/#fale-comigo')&&contact.includes('id="fale-comigo"')&&['name','email','message'].every(field=>new RegExp(`<(?:input|textarea)(?=[^>]*name="${field}")(?=[^>]*required="")[^>]*>`).test(contact)));
+check('Formulário ativado somente com destino válido',data.site.contactForm
+  ? /^https:\/\/formsubmit\.co\/[\da-f]+$/i.test(data.site.contactForm)&&contact.includes(`action="${data.site.contactForm}"`)&&!contact.includes('<fieldset disabled=""')
+  : contact.includes('<fieldset disabled=""')&&!contact.includes('action="https://formsubmit.co/'));
 check('Calibri como fonte preferencial',/^@import.*type\.css/m.test(read('styles.css'))&&read('styles.css').includes('font-family: Calibri, Carlito')&&read('assets/home.css').includes('Calibri,Carlito')&&exists('assets/carlito-latin-400-normal.woff2'));
 check('Sitemap sem QA',!sitemap.match(/QA_|qa\./i));check('Sitemap inclui cases atuais',['/projetos/capacityone/','/projetos/cronos-obsidian/','/projetos/integracao-erp-crm/','/projetos/fluentway/','/projetos/work-intelligence-hub/'].every(x=>sitemap.includes(x)));check('Sitemap inclui páginas estratégicas',['/projetos/','/sobre/','/expertise/','/innovation-lab/'].every(x=>sitemap.includes(x)));check('Robots aponta sitemap',robots.includes('Sitemap:'));
 check('Foto preservada',exists('assets/profile.png'));check('OG 1200x630 existe',fs.statSync('assets/og-cover.png').size>10000);

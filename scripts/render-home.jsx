@@ -14,6 +14,14 @@ import ArrowForward from '@mui/icons-material/ArrowForward';
 import ArrowOutward from '@mui/icons-material/ArrowOutward';
 import Menu from '@mui/icons-material/Menu';
 import WhatsApp from '@mui/icons-material/WhatsApp';
+import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
+import AutorenewOutlined from '@mui/icons-material/AutorenewOutlined';
+import ChecklistOutlined from '@mui/icons-material/ChecklistOutlined';
+import ForumOutlined from '@mui/icons-material/ForumOutlined';
+import HubOutlined from '@mui/icons-material/HubOutlined';
+import InsightsOutlined from '@mui/icons-material/InsightsOutlined';
+import TimelineOutlined from '@mui/icons-material/TimelineOutlined';
+import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 
 const file = name => new URL(`../${name}`, import.meta.url);
 const sandbox = { window: {} };
@@ -23,18 +31,26 @@ const path = route => `${site.basePath.replace(/\/$/, '')}/${route}`;
 const projectsPage = path('projetos/');
 const trajectory = path('sobre/');
 const innovationLab = path('innovation-lab/');
+const contactPage = path('contato/#fale-comigo');
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
-const navy = '#10243d';
-const paper = '#f8f7f4';
-const ink = '#0e1f33';
-const paleBlue = '#a4ceff';
+const charcoal = '#191b1e';
+const paper = '#fafafa';
+const ink = '#202226';
+const mutedSurface = '#f0f1f2';
+const accents = ['#f25022', '#7fba00', '#00a4ef', '#ffb900'];
+const projectViews = {
+  capacityone: { alt: 'Painel demonstrativo da capacidade da equipe no CapacityOne', caption: 'Demonstração de planejamento de capacidade' },
+  'cronos-obsidian': { alt: 'Protótipo do Perfil Profissional Vivo com competências, metas e planos de desenvolvimento', caption: 'Protótipo do Perfil Profissional Vivo' },
+  fluentway: { alt: 'Protótipo de uma aula de inglês com vídeo, vocabulário e prática no FluentWay', caption: 'Protótipo da experiência de aula' },
+};
+const practiceIcons = [AccountTreeOutlined, AutorenewOutlined, TimelineOutlined, InsightsOutlined, HubOutlined, ChecklistOutlined];
 const theme = createTheme({
   palette: {
-    primary: { main: '#1758c5' },
+    primary: { main: '#303236' },
     background: { default: paper, paper: '#ffffff' },
-    text: { primary: ink, secondary: '#425168' },
-    divider: '#c9d0da',
+    text: { primary: ink, secondary: '#54575e' },
+    divider: '#d2d4d8',
   },
   typography: {
     fontFamily: 'Calibri, Carlito, "Segoe UI", Arial, sans-serif',
@@ -73,6 +89,21 @@ function Heading({ children, action }) {
       </Typography>
       {action}
     </Stack>
+  );
+}
+
+function EditorialImage({ scene, sx }) {
+  return <Box component="img" src={path(`assets/portfolio/${scene}.jpg`)} alt="" loading="lazy" className="editorial-image" sx={sx} />;
+}
+
+function ProjectPreview({ project }) {
+  const view = projectViews[project.slug];
+  if (!view) return null;
+  return (
+    <figure className="project-preview">
+      <img src={path(`assets/portfolio/${project.slug}.jpg`)} alt={view.alt} loading="lazy" />
+      <figcaption>{view.caption}</figcaption>
+    </figure>
   );
 }
 
@@ -151,20 +182,20 @@ function Header() {
 
 function Hero() {
   return (
-    <Box component="section" aria-labelledby="home-title" sx={{ color: '#fff', bgcolor: navy }}>
+    <Box component="section" aria-labelledby="home-title" sx={{ color: '#fff', bgcolor: charcoal }}>
       <Frame sx={{
         display: 'grid', gridTemplateColumns: { md: 'minmax(0, 1.22fr) minmax(0, 1fr)' },
-        alignItems: 'center', gap: { xs: 3, sm: 4, lg: 4.5 }, pt: { xs: 4, lg: 3.5 }, pb: { xs: 4, lg: 3.5 },
+        alignItems: 'center', gap: { xs: 3.5, sm: 4, lg: 6 }, py: { xs: 4, md: 5.5 },
       }}>
         <Box sx={{ minWidth: 0, py: { md: 2 } }}>
-          <Typography sx={{ color: paleBlue, fontSize: { xs: '1.3rem', md: '1.55rem', lg: '1.8rem' }, fontWeight: 700 }}>
-            {site.owner}
-          </Typography>
+          <Box aria-hidden="true" sx={{ display: 'flex', gap: 0.5, mb: { xs: 2, md: 3 } }}>
+            {accents.map(color => <Box key={color} sx={{ width: 14, height: 3, bgcolor: color, borderRadius: 1 }} />)}
+          </Box>
           <Typography id="home-title" component="h1" variant="h1"
-            sx={{ mt: 1.5, maxWidth: '16ch', fontSize: { xs: 'clamp(2.25rem, 8.8vw, 3.3rem)', md: 'clamp(2.8rem, 4.8vw, 4.65rem)' } }}>
+            sx={{ maxWidth: '22ch', textWrap: 'balance', fontSize: { xs: 'clamp(2.25rem, 8.8vw, 3.3rem)', md: 'clamp(2.8rem, 4.85vw, 4.7rem)' } }}>
             {site.role}
           </Typography>
-          <Typography sx={{ mt: { xs: 2, lg: 3 }, maxWidth: '49ch', fontSize: 'clamp(1.12rem, 1.65vw, 1.5rem)', lineHeight: 1.42 }}>
+          <Typography sx={{ mt: { xs: 2, lg: 3 }, color: '#e1e2e5', maxWidth: '49ch', fontSize: 'clamp(1.12rem, 1.65vw, 1.45rem)', lineHeight: 1.46 }}>
             Lidero, mentoro e capacito gerentes de projetos, além de transformar prioridades do portfólio em entregas previsíveis, com melhoria contínua e resultados mensuráveis.
           </Typography>
           <Stack direction="row" sx={{
@@ -172,14 +203,14 @@ function Hero() {
           }}>
             <Button href={projectsPage} variant="contained" size="large"
               sx={{
-                bgcolor: '#155bcc', '&:hover': { bgcolor: '#0e4caf' }, px: { xs: 2, md: 4 },
-                minWidth: { lg: 214 }, minHeight: { xs: 48, lg: 58 }, fontSize: { xs: '1rem', lg: '1.4rem' },
+                bgcolor: '#f3f4f5', color: charcoal, '&:hover': { bgcolor: '#dfe1e5' }, px: { xs: 2, md: 3 },
+                minHeight: 48, fontSize: '1.1rem',
               }}>
               Ver cases
             </Button>
-            <Button href={site.whatsapp} startIcon={<WhatsApp aria-hidden="true" />} variant="outlined" color="inherit"
-              sx={{ px: { xs: 1.5, lg: 2.25 }, minHeight: 48, borderColor: '#ffffff80', fontSize: { xs: '1.05rem', lg: '1.25rem' }, '&:hover': { bgcolor: '#ffffff12' } }}>
-              WhatsApp
+            <Button href={contactPage} variant="outlined" color="inherit"
+              sx={{ px: { xs: 1.5, lg: 2.25 }, minHeight: 48, borderColor: '#8a8d93', fontSize: '1.1rem', '&:hover': { bgcolor: '#ffffff12' } }}>
+              Fale comigo
             </Button>
           </Stack>
         </Box>
@@ -212,25 +243,29 @@ function Highlights() {
             <TextLink href={caseLink(primary)} sx={{ fontSize: { lg: '1.2rem' } }}>Ver case de governança</TextLink>
           </Box>
         </Box>
-        <Stack divider={<Divider />} sx={{ borderTop: { xs: 1, md: 0 }, borderColor: 'divider' }}>
-          {secondary.map(item => (
-            <Link key={item.id} href={caseLink(item)} color="text.primary" underline="hover"
-              sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, minHeight: 64, py: 1.5, textUnderlineOffset: 4 }}>
-              <Typography component="h3" variant="h3" sx={{ fontSize: 'clamp(1.15rem, 1.9vw, 1.8rem)' }}>{item.title}</Typography>
-              <ArrowForward aria-hidden="true" color="primary" sx={{ flexShrink: 0 }} />
-            </Link>
-          ))}
+        <Stack spacing={1}>
+          <EditorialImage scene="governanca" sx={{ aspectRatio: '3 / 1' }} />
+          <Stack divider={<Divider />}>
+            {secondary.map(item => (
+              <Link key={item.id} href={caseLink(item)} color="text.primary" underline="hover"
+                sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, minHeight: 54, py: 1, textUnderlineOffset: 4 }}>
+                <Typography component="h3" variant="h3" sx={{ fontSize: 'clamp(1.15rem, 1.9vw, 1.65rem)' }}>{item.title}</Typography>
+                <ArrowForward aria-hidden="true" sx={{ flexShrink: 0 }} />
+              </Link>
+            ))}
+          </Stack>
         </Stack>
       </Box>
     </Section>
   );
 }
 
-function PortfolioCard({ title, text, href, label, cover }) {
+function PortfolioCard({ title, text, href, label, cover, icon: Icon }) {
   return (
     <Card component="article" variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       {cover && <Box component="img" src={path(cover.image)} alt={cover.imageAlt} loading="lazy" sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />}
       <CardContent sx={{ display: 'flex', flexDirection: 'column', flex: 1, alignItems: 'flex-start', p: { xs: 2, md: 3 } }}>
+        {Icon && <Icon aria-hidden="true" sx={{ mb: 1.5, fontSize: 25 }} />}
         <Typography component="h3" variant="h3" sx={{ fontSize: '1.22rem' }}>{title}</Typography>
         <Typography color="text.secondary" sx={{ mt: 1, mb: href ? 1 : 0, flex: 1 }}>{text}</Typography>
         {href && <TextLink href={href} label={label}>{label}</TextLink>}
@@ -246,24 +281,34 @@ function SupportingSections() {
         <Heading action={<TextLink href={`${projectsPage}#projetos-autorais`}>Explorar projetos autorais</TextLink>}>Projetos autorais</Heading>
         <Typography color="text.secondary" sx={{ mt: 1 }}>Produtos que idealizei e desenvolvi.</Typography>
         <Grid container spacing={{ xs: 2, md: 4 }} sx={{ mt: 3 }}>
-          {projects.filter(item => item.authored).map(item => (
-            <Grid key={item.slug} size={{ xs: 12, md: 4 }} sx={{ borderTop: 1, borderColor: 'divider', pt: 2 }}>
-              <Typography component="h3" variant="h3" sx={{ fontSize: '1.65rem' }}>{item.name}</Typography>
-              <Typography color="text.secondary" sx={{ my: 1, fontSize: '1.13rem' }}>{item.summary}</Typography>
-              <TextLink href={path(`projetos/${item.slug}/`)}>Conhecer {item.name}</TextLink>
+          {projects.filter(item => item.authored).map((item, index) => (
+            <Grid key={item.slug} size={{ xs: 12, md: 4 }}>
+              <Card component="article" variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column', borderTop: `3px solid ${accents[index + 1]}` }}>
+                <ProjectPreview project={item} />
+                <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                  <Typography component="h3" variant="h3" sx={{ fontSize: '1.55rem' }}>{item.name}</Typography>
+                  <Typography color="text.secondary" sx={{ my: 1, fontSize: '1.07rem', flex: 1 }}>{item.summary}</Typography>
+                  <TextLink href={path(`projetos/${item.slug}/`)}>Conhecer {item.name}</TextLink>
+                </CardContent>
+              </Card>
             </Grid>
           ))}
         </Grid>
       </Section>
-      <Section id="expertise" tone="#eef2f7">
+      <Section id="expertise" tone={mutedSurface}>
         <Heading action={<TextLink href={path('expertise/')}>Ver expertise</TextLink>}>Expertise</Heading>
         <Grid container spacing={{ xs: 2, md: 3 }} sx={{ mt: 3 }}>
-          {practiceAreas.map(item => (
-            <Grid key={item.title} size={{ xs: 12, sm: 6, md: 4 }} sx={{ borderTop: 1, borderColor: 'divider', pt: 2 }}>
-              <Typography component="h3" variant="h3" sx={{ fontSize: '1.35rem' }}>{item.title}</Typography>
-              <Typography color="text.secondary" sx={{ mt: 1 }}>{item.text}</Typography>
-            </Grid>
-          ))}
+          {practiceAreas.map((item, index) => {
+            const Icon = practiceIcons[index % practiceIcons.length];
+            return (
+              <Grid key={item.title} size={{ xs: 12, sm: 6, md: 4 }} sx={{ borderTop: 1, borderColor: 'divider', pt: 2 }}>
+                <Typography component="h3" variant="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '1.35rem' }}>
+                  <Icon fontSize="small" aria-hidden="true" />{item.title}
+                </Typography>
+                <Typography color="text.secondary" sx={{ mt: 1 }}>{item.text}</Typography>
+              </Grid>
+            );
+          })}
         </Grid>
       </Section>
       <Section>
@@ -271,16 +316,25 @@ function SupportingSections() {
         <Grid container spacing={2} sx={{ mt: 3 }}>
           {projects.filter(item => item.published && !item.authored).map(item => (
             <Grid key={item.slug} size={{ xs: 12, sm: 6 }}>
-              <PortfolioCard title={item.name} text={item.summary} href={path(`projetos/${item.slug}/`)} label={`Ver case: ${item.name}`} />
+              <PortfolioCard title={item.name} text={item.summary} href={path(`projetos/${item.slug}/`)} label={`Ver case: ${item.name}`}
+                icon={item.slug === 'integracao-erp-crm' ? HubOutlined : InsightsOutlined} />
             </Grid>
           ))}
         </Grid>
       </Section>
-      <Section tone="#eef2f7">
+      <Section tone={mutedSurface}>
         <Heading>Como conduzo projetos</Heading>
-        <Grid container spacing={2} sx={{ mt: 3 }}>
-          {method.map(item => <Grid key={item.title} size={{ xs: 12, sm: 6, lg: 3 }}><PortfolioCard title={item.title} text={item.text} /></Grid>)}
-        </Grid>
+        <Box className="editorial-split" sx={{ mt: 3 }}>
+          <EditorialImage scene="metodo" />
+          <Stack spacing={1} divider={<Divider />}>
+            {method.map(item => (
+              <Box key={item.title} component="article" sx={{ py: 1 }}>
+                <Typography component="h3" variant="h3" sx={{ fontSize: '1.3rem' }}>{item.title}</Typography>
+                <Typography color="text.secondary" sx={{ mt: 0.5 }}>{item.text}</Typography>
+              </Box>
+            ))}
+          </Stack>
+        </Box>
       </Section>
       <Section>
         <Heading>Trajetória profissional</Heading>
@@ -290,11 +344,13 @@ function SupportingSections() {
         </Typography>
         <Stack direction="row" sx={{ flexWrap: 'wrap', mt: 1, columnGap: 2 }}>
           <TextLink href={trajectory}>Conhecer trajetória</TextLink>
-          <TextLink href={path('sobre/#credenciais')}>Ver {profile.certifications.length} credenciais profissionais</TextLink>
-            <TextLink href={path('sobre/#recomendacoes')}>Ver {profile.recommendationCount} recomendações no LinkedIn</TextLink>
+          <TextLink href={path('sobre/#credenciais')}><WorkspacePremiumOutlined aria-hidden="true" fontSize="small" />Ver {profile.certifications.length} credenciais profissionais</TextLink>
+          <TextLink href={path('sobre/#recomendacoes')}><ForumOutlined aria-hidden="true" fontSize="small" />Ver {profile.recommendationCount} recomendações no LinkedIn</TextLink>
         </Stack>
         <Divider sx={{ my: 3 }} />
-        <Typography component="h3" variant="h3" sx={{ fontSize: '1.35rem' }}>Microsoft Dynamics 365, Azure e Power Platform</Typography>
+        <Typography component="h3" variant="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '1.35rem' }}>
+          <AccountTreeOutlined aria-hidden="true" fontSize="small" />Microsoft Dynamics 365, Azure e Power Platform
+        </Typography>
         <Typography color="text.secondary" sx={{ mt: 1, maxWidth: '68ch' }}>
           Ecossistema de atuação em projetos corporativos de ERP, CRM, automação e integrações, com foco em liderança e governança de entregas.
         </Typography>
@@ -303,7 +359,7 @@ function SupportingSections() {
           Microsoft, Dynamics 365, Azure e Power Platform são marcas da Microsoft Corporation. Este portfólio é independente.
         </Typography>
       </Section>
-      <Section id="innovation-lab" tone="#eef2f7">
+      <Section id="innovation-lab" tone={mutedSurface}>
         <Heading action={<TextLink href={innovationLab}>Abrir Innovation Lab</TextLink>}>Innovation Lab</Heading>
         <Typography color="text.secondary" sx={{ mt: 1 }}>Produtos digitais criados a partir de problemas reais.</Typography>
         <Grid container spacing={2} sx={{ mt: 3 }}>
@@ -314,18 +370,28 @@ function SupportingSections() {
           ))}
         </Grid>
       </Section>
+      <Section>
+        <Box className="editorial-split">
+          <Box>
+            <Heading>Fale comigo</Heading>
+            <Typography color="text.secondary" sx={{ mt: 1, maxWidth: '45ch' }}>Quer conversar sobre um projeto ou trocar ideias sobre gestão de portfólio?</Typography>
+            <TextLink href={contactPage}>Ir para o formulário</TextLink>
+          </Box>
+          <EditorialImage scene="contato" sx={{ aspectRatio: '2 / 1' }} />
+        </Box>
+      </Section>
     </>
   );
 }
 
 function Footer() {
   return (
-    <Box component="footer" sx={{ bgcolor: navy, color: '#fff' }}>
+    <Box component="footer" sx={{ bgcolor: charcoal, color: '#fff' }}>
       <Frame sx={{ py: { xs: 4, md: 5 } }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', gap: 2, alignItems: { sm: 'center' } }}>
           <Box>
             <Typography sx={{ fontSize: '1.3rem', fontWeight: 750 }}>{site.owner}</Typography>
-            <Typography sx={{ color: '#cbd8e9' }}><span id="year" /> · {site.location}</Typography>
+            <Typography sx={{ color: '#d0d2d6' }}><span id="year" /> · {site.location}</Typography>
           </Box>
           <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
             <Button href={path('contato/')} color="inherit" sx={{ minHeight: 44 }}>Contato</Button>
@@ -369,6 +435,7 @@ function ProjectsCatalog() {
         <div className="editorial-grid">
           {projects.filter(project => project.authored).map(project => (
             <article key={project.slug}>
+              <ProjectPreview project={project} />
               <h3>{project.name}</h3>
               <p>{project.summary}</p>
               <a className="text-link" href={path(`projetos/${project.slug}/`)}>Conhecer {project.name} →</a>
@@ -408,6 +475,7 @@ function AuthoredCase({ project }) {
         <div className="case-detail-grid">
           <div className="case-detail-main">
             <div className="role-label"><span>Autoria</span><strong>{project.role}</strong></div>
+            <ProjectPreview project={project} />
             {[
               ['Por que criei', project.context],
               ['O problema', project.challenge],
@@ -482,7 +550,10 @@ function AboutProof() {
 function ExpertiseAreas() {
   return (
     <section className="section container">
-      <h2>Áreas de atuação</h2>
+      <div className="editorial-split expertise-intro">
+        <h2>Áreas de atuação</h2>
+        <EditorialImage scene="metodo" />
+      </div>
       <div className="editorial-grid">
         {practiceAreas.map(item => <article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>)}
       </div>
@@ -492,16 +563,36 @@ function ExpertiseAreas() {
 
 function ContactOptions() {
   return (
-    <section className="section container">
-      <div className="editorial-grid">
-        <article>
-          <h2>WhatsApp</h2><p>Inicie uma conversa direta comigo sobre PMO, portfólio ou projetos de tecnologia.</p>
-          <a className="button button-primary" href={site.whatsapp}>Conversar no WhatsApp</a>
-        </article>
-        <article>
-          <h2>LinkedIn</h2><p>Acompanhe minha trajetória e conecte-se profissionalmente.</p>
-          <a className="button button-secondary" href={site.linkedin} {...external}>Conectar no LinkedIn ↗</a>
-        </article>
+    <section className="section container contact-section" id="fale-comigo" aria-labelledby="contact-title">
+      <div className="contact-layout">
+        <div>
+          <h2 id="contact-title">Fale comigo</h2>
+          <p>Conte um pouco sobre o que você tem em mente.</p>
+          <form className="contact-form" method="post" action={site.contactForm || undefined}>
+            <fieldset disabled={!site.contactForm} aria-label="Dados da mensagem">
+              <label htmlFor="contact-name">Nome</label>
+              <input id="contact-name" name="name" autoComplete="name" required maxLength={120} />
+              <label htmlFor="contact-email">E-mail</label>
+              <input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={254} />
+              <label htmlFor="contact-message">Mensagem</label>
+              <textarea id="contact-message" name="message" rows={6} required maxLength={4000} />
+              <input type="hidden" name="_subject" value="Novo contato pelo portfólio" />
+              <div hidden><input name="_honey" tabIndex={-1} autoComplete="off" aria-label="Deixe este campo vazio" /></div>
+              <button className="button button-primary" type="submit">Enviar mensagem</button>
+            </fieldset>
+            <p className="contact-note">{site.contactForm
+              ? 'Seu nome, e-mail e mensagem serão encaminhados pelo FormSubmit para que eu possa responder.'
+              : 'O envio por e-mail está temporariamente indisponível. Para falar comigo, use o WhatsApp ou o LinkedIn.'}</p>
+          </form>
+        </div>
+        <div className="contact-other">
+          <EditorialImage scene="contato" />
+          <h3>Outros canais</h3>
+          <div className="contact-links">
+            <a className="button button-secondary" href={site.whatsapp}>Conversar no WhatsApp</a>
+            <a className="button button-secondary" href={site.linkedin} {...external}>Conectar no LinkedIn ↗</a>
+          </div>
+        </div>
       </div>
     </section>
   );

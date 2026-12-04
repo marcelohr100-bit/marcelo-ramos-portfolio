@@ -1,17 +1,18 @@
 @import url("./assets/type.css");
+@import url("./assets/editorial.css");
 
 :root {
   font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
-  color: #182238;
-  background: #f7f9fc;
+  color: #202226;
+  background: #fafafa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #091426;
-  --blue: #2677f3;
-  --violet: #7657ef;
-  --muted: #657187;
-  --line: #dfe5ee;
-  --soft: #eef3f8;
+  --ink: #202226;
+  --blue: #303236;
+  --violet: #54575e;
+  --muted: #54575e;
+  --line: #d2d4d8;
+  --soft: #f0f1f2;
   --card: #ffffff;
   --shadow: 0 20px 55px -40px rgba(9, 20, 38, .48);
 }
