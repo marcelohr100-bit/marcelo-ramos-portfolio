@@ -1,9 +1,10 @@
 window.PORTFOLIO_DATA = {
   "site": {
-    "name": "Marcelo Henrique Ramos | Gerente de PMO e Portfólio de Projetos",
+    "name": "Marcelo Henrique Ramos | Estratégia, governança e liderança de projetos",
     "owner": "Marcelo Henrique Ramos",
     "location": "Ribeirão Preto/SP — Brasil",
-    "role": "Gerente de PMO e Portfólio de Projetos",
+    "role": "Estratégia, governança e liderança de projetos",
+    "contactForm": "",
     "eyebrow": "PROJECT MANAGEMENT • PMO • GOVERNANCE • DIGITAL TRANSFORMATION",
     "tagline": "Liderança de projetos complexos conectando estratégia, negócio e tecnologia.",
     "subtitle": "Senior Project Manager com atuação em PMO, portfólio, governança, Agile/Scrum, PMBOK e modelos híbridos de delivery, combinando gestão executiva e profundidade em projetos de transformação digital e Microsoft Dynamics 365.",

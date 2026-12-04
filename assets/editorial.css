@@ -1,0 +1,91 @@
+.editorial-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.project-preview {
+  margin: 0 0 1rem;
+}
+
+.project-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #ebedef;
+  border: 1px solid #d9dbdd;
+  border-radius: 8px;
+}
+
+.project-preview figcaption {
+  margin-top: .45rem;
+  font-size: .9rem;
+  color: #54575e;
+}
+
+.MuiCard-root > .project-preview { margin: 12px 12px 0; }
+
+.case-detail-main > .project-preview img {
+  aspect-ratio: auto;
+  max-height: 28rem;
+}
+
+.editorial-split {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(1.2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.expertise-intro .editorial-image { aspect-ratio: 2 / 1; }
+.contact-layout .editorial-image { margin-bottom: 1rem; }
+:is(#projetos-autorais, #fale-comigo) { scroll-margin-top: 5rem; }
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: clamp(1.6rem, 6vw, 5rem);
+  align-items: start;
+}
+
+.contact-form fieldset {
+  display: grid;
+  min-width: 0;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  border: 0;
+  gap: .42rem;
+}
+
+.contact-form label { font-weight: 700; }
+.contact-form input:not([type="hidden"]), .contact-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: .62rem .8rem;
+  margin-bottom: .7rem;
+  border: 1px solid #797c81;
+  border-radius: 6px;
+  color: #202226;
+  background: #fff;
+  font: inherit;
+}
+
+.contact-form textarea { resize: vertical; }
+.contact-form :is(input, textarea):focus-visible {
+  outline: 2px solid #0078d4;
+  outline-offset: 2px;
+}
+
+.contact-form button { justify-self: start; cursor: pointer; }
+.contact-form :disabled { opacity: .6; cursor: not-allowed; }
+.contact-form fieldset:disabled { opacity: 1; }
+.contact-note { font-size: .92rem; color: #54575e; }
+.contact-other h3 { margin: 1rem 0 .5rem; }
+.contact-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.contact-links .button { border-color: #b7b9bd; }
+
+@media (max-width: 760px) {
+  .contact-layout, .editorial-split { grid-template-columns: 1fr; }
+}
