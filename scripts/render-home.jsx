@@ -18,6 +18,7 @@ const file = name => new URL('../' + name, import.meta.url);
 const sandbox = { window: {} };
 runInNewContext(readFileSync(file('data.js'), 'utf8'), sandbox);
 const { site, practiceAreas, projects, professionalHighlights, method, products, profile } = sandbox.window.PORTFOLIO_DATA;
+const { goLives, managementYears, trainingYears, transformationYears } = profile.experience;
 const path = route => site.basePath + route;
 const projectsPage = path('projetos/');
 const trajectory = path('sobre/');
@@ -178,10 +179,10 @@ function PageBrowse({ area, items, position }) {
 
 function Hero() {
   const results = [
-    [profile.certifications.length, 'credenciais · PMI, Google, Vanzolini e PUCRS', trajectory + '#credenciais'],
-    [profile.recommendationCount, 'recomendações de líderes e pares no LinkedIn', trajectory + '#recomendacoes'],
-    [education.length, 'formações em Computação, Cloud e gestão ágil', '#formacao'],
-    [projects.filter(project => project.published).length, 'cases documentados', '#cases'],
+    [goLives, 'go-lives concluídos com sucesso', '#cases'],
+    [managementYears, 'anos em gestão de projetos e PMO', '#trajetoria'],
+    [trainingYears, 'anos capacitando gerentes de projetos', trajectory],
+    [transformationYears, 'anos transformando metodologias de gestão', '#expertise'],
   ];
   return (
     <section className="site-hero" aria-labelledby="home-title">
@@ -201,18 +202,17 @@ function Hero() {
               <div className="site-portrait-frame">
                 <img src={path('assets/portfolio/retrato.webp')} alt={site.owner + ' em ambiente profissional'} width="636" height="641" fetchPriority="high" />
               </div>
-              <span className="site-portrait-location">{site.location}</span>
               <div className="site-portrait-badge">
-                <BrandMark />
-                <div><strong>Governança de portfólio</strong><span>CRM · Dynamics 365</span></div>
+                <strong>Governança de portfólio</strong>
+                <span>CRM · Dynamics 365</span>
               </div>
             </div>
           </div>
         </div>
-        <ul className="site-proof" aria-label="Portfólio em números">
+        <ul className="site-proof" aria-label="Experiência em números">
           {results.map(([count, text, href]) => (
             <Card key={text} component="li" variant="outlined" className="site-card">
-              <a href={href}><strong>{count}</strong><span>{text}</span></a>
+              <a href={href}><strong>{count}+</strong><span>{text}</span></a>
             </Card>
           ))}
         </ul>
@@ -329,7 +329,7 @@ function Journey() {
       <div className="site-wrap site-journey-grid">
         <div>
           <Heading id="journey-title" marker="03 — Trajetória">Da Ciência da Computação à liderança do portfólio de CRM.</Heading>
-          <p className="site-journey-lead">Atualmente lidero a célula de CRM, acompanhando outros gerentes de projeto e a governança do portfólio, com foco em prioridades, riscos e previsibilidade das entregas. Uso o PMBOK como referência e combino práticas ágeis, preditivas e híbridas conforme o contexto.</p>
+          <p className="site-journey-lead">Minha trajetória inclui projetos de pequeno, médio e grande porte, iniciativas multinacionais e trabalho com clientes que operam em vários países. Atualmente lidero a célula de CRM, acompanhando outros gerentes de projeto e a governança do portfólio, com foco em prioridades, riscos e previsibilidade das entregas.</p>
           <ol className="site-timeline" id="formacao">
             {education.map(([title, label]) => <li key={title}><strong>{title}</strong><span>{label}</span></li>)}
           </ol>
@@ -350,7 +350,7 @@ function Journey() {
               ))}
               <Card component="li" className="site-card site-credentials-more" variant="outlined">
                 <a href={trajectory + '#credenciais'}>
-                  <span><strong>+ {profile.certifications.length - credentials.length} credenciais</strong><small>Ver lista completa</small></span>
+                  <span><strong>{profile.certifications.length} credenciais</strong><small>Ver lista completa</small></span>
                   <ArrowForward aria-hidden="true" />
                 </a>
               </Card>
@@ -525,6 +525,17 @@ function CredentialList({ items }) {
   );
 }
 
+function AboutExperience() {
+  return (
+    <>
+      <p>Atuo há mais de {managementYears} anos em gestão de projetos e PMO, com mais de {goLives} entradas em produção (go-lives) concluídas com sucesso. Tenho experiência em projetos de pequeno, médio e grande porte, incluindo iniciativas multinacionais e entregas para clientes multinacionais.</p>
+      <p>Sou formado em Ciência da Computação, com pós-graduação em Gestão de Projetos de Cloud Computing e MBA em Gestão de Projetos com Metodologias Ágeis. Sou especialista em metodologias ágeis e uso o Guia PMBOK como referência para combinar práticas ágeis, modelos híbridos e abordagens preditivas como a cascata conforme o contexto de cada projeto.</p>
+      <p>Há mais de {transformationYears} anos, conduzo mudanças nas metodologias de gestão das empresas para fortalecer a colaboração, a adaptação e a entrega contínua de valor. Aplico minha formação em gestão de projetos, Scrum Master e liderança para desenvolver equipes e melhorar a experiência do cliente.</p>
+      <p>Há mais de {trainingYears} anos, capacito gerentes de projetos. Hoje, à frente dos projetos de CRM no Dynamics 365, lidero e mentoro esses profissionais com critérios claros de entrega, compartilhamento de boas práticas e acompanhamento dos resultados para orientar melhorias.</p>
+    </>
+  );
+}
+
 function AboutProof() {
   const groups = [...new Set(profile.certifications.map(item => item.group))];
   return (
@@ -674,10 +685,11 @@ function updateBlock(page, key, component) {
   return page.slice(0, from + start.length) + '\n' + render(component) + page.slice(until);
 }
 const projectsDocument = updateBlock(document('projetos/index.html'), 'professional-highlights', <ProfessionalCases />);
+const aboutDocument = updateBlock(document('sobre/index.html'), 'about-experience', <AboutExperience />);
 const outputs = new Map([
   ['index.html', `<!doctype html>\n<html lang="pt-BR">\n<head>\n${metadata}\n</head>\n<body class="portfolio-home">\n${html.replace(/(<\/(?:header|section|main|footer)>)/g, '$1\n')}\n</body>\n</html>\n`],
   ['projetos/index.html', updateBlock(projectsDocument, 'project-catalog', <ProjectsCatalog />)],
-  ['sobre/index.html', updateBlock(document('sobre/index.html'), 'about-proof', <AboutProof />)],
+  ['sobre/index.html', updateBlock(aboutDocument, 'about-proof', <AboutProof />)],
   ['expertise/index.html', updateBlock(document('expertise/index.html'), 'expertise-areas', <ExpertiseAreas />)],
   ['contato/index.html', updateBlock(document('contato/index.html'), 'contact-options', <ContactOptions />)],
   ['assets/home.css', `${css}\n`],

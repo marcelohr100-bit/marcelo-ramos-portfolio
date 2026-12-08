@@ -60,7 +60,7 @@ const pmiNames=['Project Management Professional (PMP)® — fundamentos','M.O.R
 for(const name of pmiNames){const credential=data.profile.certifications.find(x=>x.name===name);check(`PMI: ${name}`,credential?.issuer==='Project Management Institute'&&Boolean(credential?.issued)&&Boolean(credential?.kind));check(`PMI público: ${name}`,about.includes(name));}
 check('Títulos limpos e cursos introdutórios identificados',!about.includes('Free Introduction')&&pmiNames.filter(x=>/PMP|CPMAI/.test(x)).every(name=>data.profile.certifications.find(x=>x.name===name)?.kind.startsWith('Curso introdutório')));
 check('Curso adicional em formação complementar',data.profile.supplementalCourses.some(x=>x.name==='Practical Application of Generative AI for Project Managers')&&about.includes('Formação complementar'));
-check('Resumo de 16 credenciais na Home',index.includes('<strong>16</strong>')&&index.includes('href="/marcelo-ramos-portfolio/sobre/#credenciais"')&&index.includes('Ver lista completa'));
+check('Resumo de 16 credenciais na Home',index.includes('<strong>16 credenciais</strong>')&&index.includes('href="/marcelo-ramos-portfolio/sobre/#credenciais"')&&index.includes('Ver lista completa'));
 check('Curso introdutório não atribui certificação PMP',!/(PMP certified|certificado PMP|certificação PMP|PMP credential)/i.test([index,about].join('\n')));
 check('Ethical Hacking com Udemy',data.profile.certifications.some(x=>x.name==='Certified Ethical Hacking'&&x.issuer==='Udemy'));
 check('6 recomendações registradas',data.profile.recommendationCount===6&&about.includes('6 recomendações recebidas')&&index.includes('Ler as 6 recomendações'));
