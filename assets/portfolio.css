@@ -171,20 +171,20 @@ body .site-button-secondary:hover { color: var(--site-text); border-color: #8a8a
   height: 6px;
   background: linear-gradient(to right, var(--signal-red) 25%, var(--signal-green) 25% 50%, var(--signal-blue) 50% 75%, var(--signal-yellow) 75%);
 }
-.site-portrait-location, .site-portrait-badge {
+.site-portrait-badge {
   position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  left: -36px;
+  bottom: 42px;
+  display: grid;
+  padding: 15px 18px;
+  border-radius: 14px;
+  transform: translateZ(70px);
   color: #d4d4d8;
   background: #26262bea;
   border: 1px solid var(--site-edge);
   box-shadow: var(--site-shadow);
   backdrop-filter: blur(10px);
 }
-.site-portrait-location { top: 16px; right: -18px; padding: 10px 14px; border-radius: 12px; font-size: 12px; transform: translateZ(50px); }
-.site-portrait-badge { left: -36px; bottom: 42px; padding: 15px 18px; border-radius: 14px; transform: translateZ(70px); }
-.site-portrait-badge > div, .site-portrait-badge > div > * { display: block; }
 .site-portrait-badge strong { color: var(--site-text); font-size: 14px; font-weight: 600; }
 .site-portrait-badge span { margin-top: 3px; font-size: 12px; }
 
@@ -398,7 +398,6 @@ body .site-contact-panel {
   .site-hero .site-actions, .site-contact-panel .site-actions { flex-direction: column; align-items: flex-start; }
   .site-portrait-stage { justify-items: center; padding: 12px 27px; }
   .site-portrait-card { width: min(100%,420px); transform: rotateX(2deg) rotateY(-5deg); }
-  .site-portrait-location { right: -14px; top: 23px; padding-inline: 10px; transform: none; }
   .site-portrait-badge { left: -18px; bottom: 48px; transform: none; }
   .site-hero .site-proof { margin-top: 112px; }
   .site-section { padding-block: 116px; }
@@ -416,10 +415,14 @@ body .site-contact-panel {
 
 @media (max-width: 560px) {
   .site-brand { font-size: 16px; gap: 10px; }
-  .site-hero .site-proof, .site-steps, .site-areas, .site-credentials ul { grid-template-columns: 1fr; }
+  .site-steps, .site-areas, .site-credentials ul { grid-template-columns: 1fr; }
+  .site-hero .site-proof { gap: 12px; margin-top: 64px; }
+  .site-proof a { padding: 16px 12px; }
+  .site-proof strong { font-size: 34px; }
+  .site-proof span { font-size: 13px; line-height: 1.45; }
   .site-hero-lead { font-size: 19px; }
   .site-hero .site-actions { margin-top: 38px; }
-  .site-portrait-badge { bottom: 46px; padding: 11px 14px; gap: 10px; }
+  .site-portrait-badge { bottom: 46px; padding: 11px 14px; }
   .site-portrait-badge strong { font-size: 13px; }
   .site-ecosystem .site-wrap { padding-block: 20px; }
   body .site-feature { padding: clamp(24px,10vw,48px); }
@@ -439,5 +442,5 @@ body .site-contact-panel {
     transition: none !important;
     transform: none !important;
   }
-  .site-portrait-badge, .site-portrait-location { transform: none; }
+  .site-portrait-badge { transform: none; }
 }
