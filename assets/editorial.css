@@ -10,23 +10,23 @@
   margin: 0 0 1rem;
 }
 
+.project-preview-open { display: block; border-radius: 8px; }
+
 .project-preview img {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: contain;
-  background: #ebedef;
-  border: 1px solid #d9dbdd;
+  background: var(--site-inset, #ebedef);
+  border: 1px solid var(--site-border, #d9dbdd);
   border-radius: 8px;
 }
 
 .project-preview figcaption {
   margin-top: .45rem;
   font-size: .9rem;
-  color: #54575e;
+  color: var(--site-muted, #54575e);
 }
-
-.MuiCard-root > .project-preview { margin: 12px 12px 0; }
 
 .case-detail-main > .project-preview img {
   aspect-ratio: auto;

@@ -8,6 +8,7 @@ import { CacheProvider } from '@emotion/react';
 import createEmotionServer from '@emotion/server/create-instance';
 import { AppBar, Button, Card, Chip, CssBaseline } from '@mui/material';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import ArrowBack from '@mui/icons-material/ArrowBack';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import ArrowOutward from '@mui/icons-material/ArrowOutward';
 import Menu from '@mui/icons-material/Menu';
@@ -22,6 +23,9 @@ const projectsPage = path('projetos/');
 const trajectory = path('sobre/');
 const innovationLab = path('innovation-lab/');
 const contactPage = path('contato/#fale-comigo');
+const brandIcon = 'assets/cronos-icone.png';
+const caseOrder = ['capacityone', 'integracao-erp-crm', 'cronos-obsidian', 'work-intelligence-hub', 'fluentway'];
+const orderedProjects = caseOrder.map(slug => projects.find(project => project.slug === slug));
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const disclaimer = 'Microsoft, Dynamics 365, Azure e Power Platform são marcas da Microsoft Corporation. Portfólio independente, sem afiliação ou endosso da Microsoft.';
 const ecosystem = ['Dynamics 365', 'Azure', 'Power Platform', 'Azure DevOps', 'Power BI', 'Microsoft Project', 'Jira', 'Figma'];
@@ -59,9 +63,12 @@ function EditorialImage({ scene }) {
 
 function ProjectPreview({ project }) {
   const view = projectViews[project.slug];
+  const image = path('assets/portfolio/' + project.slug + '.jpg');
   return (
     <figure className="project-preview">
-      <img src={path('assets/portfolio/' + project.slug + '.jpg')} alt={view.alt} loading="lazy" />
+      <a className="project-preview-open" href={image} aria-label={'Ver prévia ampliada de ' + project.name} {...external}>
+        <img src={image} alt={view.alt} loading="lazy" />
+      </a>
       <figcaption>{view.caption}</figcaption>
     </figure>
   );
@@ -86,13 +93,15 @@ function TextLink({ href, children, newTab = false }) {
 }
 
 function BrandMark() {
-  return <img className="site-mark" src={path('assets/favicon.svg')} alt="" width="32" height="32" />;
+  return <img className="site-mark" src={path(brandIcon)} alt="" width="32" height="36" />;
 }
 
-function Header({ home = false, current }) {
+function Header({ home = false, current = path('') }) {
   const links = [
+    ['Início', path('')],
     ['Cases', home ? '#cases' : projectsPage],
     ['Método', home ? '#metodo' : path('#metodo')],
+    ['Expertise', path('expertise/')],
     ['Trajetória', home ? '#trajetoria' : trajectory],
     ['Innovation Lab', home ? '#innovation-lab' : innovationLab],
   ];
@@ -124,7 +133,7 @@ function Header({ home = false, current }) {
 }
 
 function Footer() {
-  const links = [['Projetos', projectsPage], ['Expertise', path('expertise/')], ['Sobre', trajectory], ['Innovation Lab', innovationLab], ['Contato', contactPage]];
+  const links = [['Início', path('')], ['Projetos', projectsPage], ['Expertise', path('expertise/')], ['Sobre', trajectory], ['Innovation Lab', innovationLab], ['Contato', contactPage]];
   return (
     <footer className="site-footer">
       <div className="site-wrap">
@@ -138,6 +147,32 @@ function Footer() {
         <p className="site-disclaimer">{disclaimer}</p>
       </div>
     </footer>
+  );
+}
+
+function PageReturn({ href, label }) {
+  return (
+    <nav className="site-page-back" aria-label="Voltar">
+      <div className="site-wrap">
+        <a className="site-button site-button-secondary" href={href}><ArrowBack aria-hidden="true" />{label}</a>
+      </div>
+    </nav>
+  );
+}
+
+function PageBrowse({ area, items, position }) {
+  const neighbours = [
+    { item: items[position - 1], label: 'Anterior', Icon: ArrowBack, rel: 'prev' },
+    { item: items[position + 1], label: 'Próximo', Icon: ArrowForward, rel: 'next' },
+  ];
+  return (
+    <nav className="site-page-browse site-wrap" aria-label="Navegação entre páginas">
+      {neighbours.map(({ item, label, Icon, rel }) => item && (
+        <a className="site-neighbour" key={rel} href={path(area + '/' + item.slug + '/')} rel={rel}>
+          <Icon aria-hidden="true" /><span><small>{label}</small><strong>{item.name}</strong></span>
+        </a>
+      ))}
+    </nav>
   );
 }
 
@@ -208,8 +243,7 @@ function Heading({ marker, children, action, id }) {
 
 function Cases() {
   const primary = professionalHighlights[0];
-  const order = ['capacityone', 'integracao-erp-crm', 'cronos-obsidian', 'work-intelligence-hub', 'fluentway'];
-  const authored = projects.filter(project => project.authored);
+  const authored = orderedProjects.filter(project => project.authored);
   return (
     <section className="site-section site-section-cases" id="cases" aria-labelledby="cases-title">
       <div className="site-wrap">
@@ -230,33 +264,30 @@ function Cases() {
           </div>
           <img className="site-case-scene" src={path('assets/portfolio/pilha-de-governanca.webp')} alt="" width="686" height="562" loading="lazy" />
         </Card>
+        <section className="site-author-preview" id="projetos-autorais" aria-labelledby="author-previews-title">
+          <h3 id="author-previews-title">Projetos autorais</h3>
+          <div className="site-areas">
+            {authored.map(project => (
+              <Card key={project.slug} component="article" variant="outlined" className="site-card site-author-card">
+                <h4>{project.name}</h4>
+                <ProjectPreview project={project} />
+                <TextLink href={path('projetos/' + project.slug + '/')}>Conhecer {project.name}</TextLink>
+              </Card>
+            ))}
+          </div>
+        </section>
         <ol className="site-case-list site-card" start="2">
-          {order.map((slug, index) => {
-            const project = projects.find(item => item.slug === slug);
-            return (
-              <li key={slug}>
-                <a className="site-case-row" href={path('projetos/' + slug + '/')}>
+          {orderedProjects.map((project, index) => (
+              <li key={project.slug}>
+                <a className="site-case-row" href={path('projetos/' + project.slug + '/')}>
                   <span className="site-case-number" aria-hidden="true">0{index + 2}</span>
                   <div className="site-case-name"><h3>{project.name}</h3><p>{project.category}{project.authored && ' · Projeto autoral'}</p></div>
                   <p className="site-case-summary">{project.summary}</p>
                   <ArrowForward className="site-case-arrow" aria-hidden="true" />
                 </a>
               </li>
-            );
-          })}
+          ))}
         </ol>
-        <details className="site-author-preview" id="projetos-autorais">
-          <summary>Ver prévias dos projetos autorais</summary>
-          <div className="site-areas">
-            {authored.map(project => (
-              <Card key={project.slug} component="article" variant="outlined" className="site-card site-author-card">
-                <ProjectPreview project={project} />
-                <h3>{project.name}</h3>
-                <TextLink href={path('projetos/' + project.slug + '/')}>Conhecer {project.name}</TextLink>
-              </Card>
-            ))}
-          </div>
-        </details>
       </div>
     </section>
   );
@@ -379,7 +410,7 @@ function ContactCallout() {
             </div>
             <TextLink href={contactPage}>Enviar uma mensagem pelo formulário</TextLink>
           </div>
-          <img className="site-contact-mark" src={path('assets/portfolio/marca-3d.webp')} alt="" width="606" height="357" loading="lazy" />
+          <img className="site-contact-mark" src={path('assets/portfolio/cronos-marca-branca.webp')} alt="Cronos" width="960" height="300" loading="lazy" />
         </Card>
       </div>
     </section>
@@ -605,13 +636,29 @@ function updatePageChrome(page, name) {
   const footer = /<footer\b[\s\S]*?<\/footer>/;
   if (!chrome.test(page) || !footer.test(page)) throw new Error(`Estrutura de navegação ausente: ${name}`);
   const current = path(name.replace(/index\.html$/, ''));
-  const rendered = page
+  const [area, slug] = name.split('/');
+  const items = area === 'projetos' ? orderedProjects : products;
+  const position = items.findIndex(item => item.slug === slug);
+  const detail = position >= 0;
+  const parentPage = path(area + '/');
+  const backHref = detail ? parentPage + (items[position].authored ? '#projetos-autorais' : '') : path('');
+  const backLabel = detail ? (area === 'projetos' ? 'Voltar para Projetos' : 'Voltar para o Innovation Lab') : 'Voltar ao início';
+  const back = render(<PageReturn href={backHref} label={backLabel} />);
+  const browse = detail ? render(<PageBrowse area={area} items={items} position={position} />) : '';
+  let rendered = page
+    .replace(/<!-- page-(?:back|browse):start -->[\s\S]*?<!-- page-(?:back|browse):end -->/g, '')
     .replace(/(<meta name="theme-color" content=")[^"]+/, (_, prefix) => prefix + '#1b1b1e')
+    .replace(/<link\b(?=[^>]*\brel="icon")[^>]*>/, `<link rel="icon" type="image/png" href="${path(brandIcon)}">`)
     .replace(chrome, (_, body) => {
       const opening = body.includes('class="portfolio-inner"') ? body : body.replace('<body', '<body class="portfolio-inner"');
       return opening + render(<Header current={current} />);
     })
+    .replace(/<main\b[^>]*>/, match => match + '<!-- page-back:start -->' + back + '<!-- page-back:end -->')
+    .replace('</main>', () => (browse ? '<!-- page-browse:start -->' + browse + '<!-- page-browse:end -->' : '') + '</main>')
     .replace(footer, () => render(<Footer />));
+  if (area === 'contato' && !rendered.includes('rel="preconnect" href="https://formsubmit.co"')) {
+    rendered = rendered.replace('</head>', '<link rel="preconnect" href="https://formsubmit.co" crossorigin></head>');
+  }
   if (rendered.includes('/assets/portfolio-inner.css')) return rendered;
   const styles = ['portfolio.css', 'portfolio-inner.css'].map(name => `<link rel="stylesheet" href="${path('assets/' + name)}">`).join('');
   return rendered
@@ -661,14 +708,14 @@ for (const name of ['inter', 'inter-tight']) {
   outputs.set(`assets/${name}-latin.woff2`, readFileSync(file(`${dependencies}files/${name}-latin-wght-normal.woff2`)));
   outputs.set(`assets/${name}-OFL.txt`, readFileSync(file(dependencies + 'LICENSE'), 'utf8').replaceAll('\r\n', '\n'));
 }
-const versionedAssets = ['app.js', 'assets/favicon.svg', 'assets/home.css', 'assets/tokens.css', 'assets/portfolio.css', 'assets/portfolio-inner.css'];
+const versionedAssets = ['app.js', brandIcon, 'assets/home.css', 'assets/tokens.css', 'assets/editorial.css', 'assets/portfolio.css', 'assets/portfolio-inner.css'];
 const version = createHash('sha256');
 for (const name of versionedAssets) {
   const content = outputs.get(name) ?? readFileSync(file(name), 'utf8').replaceAll('\r\n', '\n');
   version.update(content);
 }
 const revision = version.digest('hex').slice(0, 12);
-const publicAsset = /(href|src)="([^"?#]*(?:\/app\.js|\/assets\/(?:favicon\.svg|(?:home|tokens|portfolio|portfolio-inner)\.css)))(?:\?v=[a-f\d]+)?"/g;
+const publicAsset = /(href|src)="([^"?#]*(?:\/app\.js|\/assets\/(?:cronos-icone\.png|(?:home|tokens|editorial|portfolio|portfolio-inner)\.css)))(?:\?v=[a-f\d]+)?"/g;
 for (const [name, content] of outputs) {
   const target = file(name);
   const emitted = name.endsWith('.html')
