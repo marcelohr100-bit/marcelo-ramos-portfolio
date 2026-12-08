@@ -22,15 +22,6 @@
   const year = document.querySelector('#year');
   if (year) year.textContent = new Date().getFullYear();
 
-  const authorPreviews = document.querySelector('details#projetos-autorais');
-  if (authorPreviews) {
-    const openLinkedPreviews = () => {
-      if (location.hash === '#projetos-autorais') authorPreviews.open = true;
-    };
-    openLinkedPreviews();
-    window.addEventListener('hashchange', openLinkedPreviews);
-  }
-
   const stage = document.querySelector('[data-portrait-stage]');
   const portrait = stage?.querySelector('[data-portrait-card]');
   if (portrait) {
@@ -49,27 +40,69 @@
   if (!form) return;
   const submit = form.querySelector('button[type="submit"]');
   const feedback = form.querySelector('.contact-status');
+  const setStatus = (state, text) => {
+    feedback.dataset.state = state;
+    feedback.textContent = text;
+  };
   const current = new URL(location.href);
   if (current.searchParams.get('envio') === 'recebido') {
-    feedback.dataset.state = 'sent';
-    feedback.textContent = 'Mensagem enviada. Obrigado pelo contato!';
+    setStatus('sent', 'Mensagem enviada. Obrigado pelo contato!');
     current.searchParams.delete('envio');
     history.replaceState(null, '', current);
   }
+  if (!globalThis.crypto?.randomUUID || window.parent !== window) return;
+  const redirect = form.elements.namedItem('_next');
+  const originalRedirect = redirect.value;
+  const fields = form.querySelectorAll('#contact-name, #contact-email, #contact-message');
+  let pending = false;
+  const uncertain = 'O serviço não confirmou o envio. Seus dados continuam preenchidos. Se precisar falar comigo agora, use o WhatsApp.';
   form.addEventListener('submit', event => {
-    if (submit.disabled) {
+    if (pending) {
       event.preventDefault();
       return;
     }
+    pending = true;
+    const id = crypto.randomUUID();
+    const receiver = document.createElement('iframe');
+    receiver.name = 'portfolio-contact-' + id;
+    receiver.hidden = true;
+    receiver.title = 'Confirmação de contato';
+    const callback = new URL(current.pathname, current.origin);
+    callback.searchParams.set('confirmacao', id);
+    redirect.value = callback.href;
+    form.target = receiver.name;
     submit.disabled = true;
-    feedback.dataset.state = 'sending';
-    feedback.textContent = 'Enviando sua mensagem…';
-  });
-  window.addEventListener('pageshow', () => {
-    submit.disabled = false;
-    if (feedback.dataset.state === 'sending') {
-      feedback.textContent = '';
-      delete feedback.dataset.state;
-    }
+    fields.forEach(field => { field.readOnly = true; });
+    setStatus('sending', 'Enviando sua mensagem…');
+
+    let settled = false;
+    const slow = setTimeout(() => {
+      setStatus('sending', 'O serviço está demorando a confirmar. Você também pode falar comigo pelo WhatsApp.');
+    }, 8000);
+    const timeout = setTimeout(() => finish(false), 75000);
+    const finish = confirmed => {
+      if (settled) return;
+      settled = true;
+      pending = false;
+      clearTimeout(slow);
+      clearTimeout(timeout);
+      receiver.remove();
+      form.removeAttribute('target');
+      redirect.value = originalRedirect;
+      submit.disabled = false;
+      fields.forEach(field => { field.readOnly = false; });
+      if (confirmed) form.reset();
+      setStatus(confirmed ? 'sent' : 'warning', confirmed ? 'Mensagem enviada. Obrigado pelo contato!' : uncertain);
+    };
+    receiver.addEventListener('load', () => {
+      try {
+        const page = new URL(receiver.contentWindow.location.href);
+        if (page.protocol === 'about:') return;
+        finish(page.origin === current.origin && page.pathname === current.pathname && page.searchParams.get('confirmacao') === id);
+      } catch {
+        finish(false);
+      }
+    });
+    form.after(receiver);
   });
 })();

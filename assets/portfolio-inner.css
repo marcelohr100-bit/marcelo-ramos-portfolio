@@ -11,6 +11,28 @@
 
 .portfolio-inner .container { width: calc(100% - 64px); max-width: 1176px; }
 .portfolio-inner .page-hero, .portfolio-inner .detail-hero { background: var(--site-alt); border-bottom: 1px solid var(--site-line); }
+.site-page-back { padding-top: clamp(16px,3vw,30px); background: var(--site-alt); }
+.site-page-back .site-button { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+.site-page-back + :is(.page-hero, .detail-hero) { padding-top: clamp(22px,4vw,44px); }
+.site-page-back svg, .site-neighbour svg { flex: none; width: 18px; height: 18px; }
+.site-page-browse { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-block: 0 40px; }
+.site-neighbour {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  min-height: 56px;
+  color: var(--site-text);
+  text-decoration: none;
+  border: 1px solid var(--site-edge);
+  border-radius: 12px;
+  background: var(--site-surface);
+}
+.site-neighbour:hover { border-color: var(--site-link); color: var(--site-link); }
+.site-neighbour[rel="next"] { grid-column: 2; flex-direction: row-reverse; text-align: end; }
+.site-neighbour :is(small,strong) { display: block; }
+.site-neighbour small { color: var(--site-muted); }
+.site-neighbour strong { overflow-wrap: anywhere; }
 .portfolio-inner .page-hero .page-context { max-width: 1176px; }
 .portfolio-inner :is(.page-hero, .detail-hero) h1 { font-size: clamp(38px,5vw,64px); font-weight: 600; overflow-wrap: anywhere; }
 .portfolio-inner :is(.page-hero, .detail-hero) p { color: var(--site-muted); }
@@ -29,6 +51,19 @@
 
 .portfolio-inner :is(.case-card, .case-aside, .case-block, .role-label, .expertise-item, .delivery-step, .enterprise-card, .innovation-card, .credential-card, .purchase-panel)
   :is(h2, h3, h4, strong) { color: var(--site-text); }
+.portfolio-inner .case-detail-grid { gap: clamp(20px,4vw,48px); }
+.portfolio-inner .case-detail-main { min-width: 0; gap: clamp(14px,2.4vw,28px); }
+.portfolio-inner .case-block {
+  border: 1px solid var(--site-border);
+  border-radius: 14px;
+  padding: clamp(18px,3vw,32px);
+  overflow-wrap: anywhere;
+}
+.portfolio-inner .case-block h2 { margin: 0 0 10px; font-size: clamp(22px,3vw,28px); line-height: 1.22; }
+.portfolio-inner .case-block p { max-width: 68ch; }
+.portfolio-inner .case-block .bullet-list { margin-block: 0; }
+.portfolio-inner .case-aside { min-width: 0; overflow-wrap: anywhere; }
+.portfolio-inner .case-aside h2 { margin: 0 0 10px; line-height: 1.25; }
 .portfolio-inner :is(.editorial-grid, .editorial-credentials, .section-head, .credential-group, .enterprise-areas, .ecosystem-signature, .trajectory) :is(h2,h3,h4,strong) { color: var(--site-text); }
 .portfolio-inner :is(.case-aside, .case-block, .case-role, .expertise-item, .delivery-step, .enterprise-card, .innovation-card, .credential-card, .purchase-panel, .editorial-grid, .trajectory, .section-head)
   p, .portfolio-inner :is(.section-lead, .cert-note, .editorial-credentials span, .credential-card span, .enterprise-areas span, .ecosystem-signature span, .trademark-note) { color: var(--site-muted); }
@@ -55,8 +90,6 @@
 }
 .portfolio-inner .button:hover, .portfolio-inner .purchase-buttons a:hover { border-color: #8a8a93; }
 .portfolio-inner .button-primary:hover, .portfolio-inner .purchase-buttons a:first-child:hover { color: #fff; background: #076fbd; }
-.portfolio-inner .project-preview figcaption, .portfolio-home .project-preview figcaption { color: var(--site-muted); }
-.portfolio-inner .project-preview img, .portfolio-home .project-preview img { border-color: var(--site-border); background: var(--site-inset); }
 .portfolio-inner .trajectory > img { border-color: var(--site-border); }
 
 .portfolio-inner .contact-layout { gap: clamp(1.5rem,4vw,4rem); }
@@ -75,10 +108,16 @@
 .contact-status { color: var(--site-muted); margin: .65rem 0 0; }
 .contact-status:empty { margin: 0; }
 .contact-status[data-state="sent"] { color: #b6e692; }
+.contact-status[data-state="warning"] { color: #ffd49a; }
 .contact-other > h3 { margin-top: 1rem; }
 
 @media (max-width: 820px) {
   .portfolio-inner .container { width: calc(100% - 40px); }
   .portfolio-inner .contact-layout { grid-template-columns: 1fr; }
-  .portfolio-inner .page-hero, .portfolio-inner .detail-hero { padding-block: 56px; }
+  .portfolio-inner .page-hero, .portfolio-inner .detail-hero { padding-bottom: 56px; }
+}
+
+@media (max-width: 560px) {
+  .site-page-browse { grid-template-columns: 1fr; }
+  .site-neighbour[rel="next"] { grid-column: auto; }
 }

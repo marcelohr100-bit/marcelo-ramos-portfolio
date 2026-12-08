@@ -38,6 +38,8 @@ for(const item of ['Project Management','PMO & Portfolio','Project Governance','
 for(const item of ['PMO, portfólio e governança','Especialista em metodologias ágeis','Metodologias híbridas e Waterfall','Transformação de metodologia','Microsoft Dynamics 365 CRM','Jira e gestão de entregas']) check(`Área de atuação: ${item}`,index.includes(item)&&expertise.includes(item));
 const authored=data.projects.filter(item=>item.authored);
 check('Três produtos autorais no destaque',authored.map(item=>item.slug).join('|')==='capacityone|cronos-obsidian|fluentway'&&index.includes('id="projetos-autorais"')&&projects.includes('id="projetos-autorais"'));
+const homePreviews=index.match(/<section[^>]*id="projetos-autorais"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
+check('Prévias autorais abertas e ampliáveis na Home',authored.every(item=>homePreviews.includes('Ver prévia ampliada de '+item.name)));
 for(const item of authored) {
   const casePage=read(`projetos/${item.slug}/index.html`);
   check(`Autoria e descrição: ${item.name}`,casePage.includes(item.role)&&casePage.includes(item.summary)&&index.includes(item.summary)&&projects.includes(item.summary));
@@ -70,6 +72,12 @@ check('Formulário habilitado com destinatário protegido',/^https:\/\/formsubmi
 check('Confirmação do formulário retorna ao portfólio',contact.includes('https://marcelohr100-bit.github.io/marcelo-ramos-portfolio/contato/?envio=recebido#fale-comigo'));
 check('Inter e Inter Tight auto-hospedadas',index.includes('/assets/tokens.css')&&['inter','inter-tight'].every(font=>exists(`assets/${font}-latin.woff2`)&&read('assets/tokens.css').includes(`./${font}-latin.woff2`)));
 check('Identidade e navegação compartilhadas', [projects,expertise,about,contact,read('innovation-lab/index.html'),...data.products.map(item=>read(`innovation-lab/${item.slug}/index.html`))].every(page=>page.includes('class="site-brand"')&&page.includes('id="site-menu"')&&page.includes('assets/portfolio-inner.css')&&page.includes('class="site-footer"')));
+const cases=data.projects.map(item=>read(`projetos/${item.slug}/index.html`));
+const labDetails=data.products.map(item=>read(`innovation-lab/${item.slug}/index.html`));
+check('Botão Voltar em todas as páginas internas', [projects,expertise,about,contact,read('innovation-lab/index.html'),...cases,...labDetails].every(page=>page.includes('class="site-page-back"')&&page.includes('Voltar')));
+check('Navegação entre cases e produtos', [...cases,...labDetails].every(page=>page.includes('class="site-page-browse site-wrap"')&&/rel="(prev|next)"/.test(page)));
+check('Marca oficial no cabeçalho, favicon e contato', exists('assets/cronos-icone.png')&&exists('assets/portfolio/cronos-marca-branca.webp')&&[index,contact,...cases].every(page=>page.includes('rel="icon" type="image/png"')&&page.includes('assets/cronos-icone.png'))&&index.includes('assets/portfolio/cronos-marca-branca.webp'));
+check('Destino nativo e conexão antecipada de contato', contact.includes('rel="preconnect" href="https://formsubmit.co"')&&app.includes('portfolio-contact-')&&app.includes('form.target = receiver.name'));
 check('Ordem visual da Home', ['cases','metodo','trajetoria','innovation-lab','contato'].every((id,i,sections)=>index.includes(`id="${id}"`)&&(i===0||index.indexOf(`id="${sections[i-1]}"`)<index.indexOf(`id="${id}"`))));
 check('Sitemap sem QA',!sitemap.match(/QA_|qa\./i));check('Sitemap inclui cases atuais',['/projetos/capacityone/','/projetos/cronos-obsidian/','/projetos/integracao-erp-crm/','/projetos/fluentway/','/projetos/work-intelligence-hub/'].every(x=>sitemap.includes(x)));check('Sitemap inclui páginas estratégicas',['/projetos/','/sobre/','/expertise/','/innovation-lab/'].every(x=>sitemap.includes(x)));check('Robots aponta sitemap',robots.includes('Sitemap:'));
 check('Foto preservada',exists('assets/profile.png'));check('OG 1200x630 existe',fs.statSync('assets/og-cover.png').size>10000);
